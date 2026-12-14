@@ -19,7 +19,7 @@ amcl:
     alpha4: 0.1
     alpha5: 0.1
     laser_model_type: "likelihood_field"
-    laser_min_range: 0.15
+    laser_min_range: 0.2          # as slam_toolbox_sim.yaml (lidar range_min 0.15)
     laser_max_range: 12.0
     max_beams: 60
     max_particles: 2000
