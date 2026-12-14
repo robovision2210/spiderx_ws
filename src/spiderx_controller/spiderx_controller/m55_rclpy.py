@@ -164,7 +164,7 @@ class LocomotionNode:
     """Owns the rclpy node, its interfaces and the session. Construct, spin its executor, close."""
 
     def __init__(self, cfg, library, context=None, node_name=c55.NODE_NAME, evidence_dir=None,
-                 clock=time.monotonic):
+                 clock=time.monotonic, turn_library=None, turn_config=None):
         import rclpy
         from geometry_msgs.msg import Twist
         from sensor_msgs.msg import JointState
@@ -176,12 +176,18 @@ class LocomotionNode:
         self.node = rclpy.create_node(node_name, context=context)
         n = self.node
         self.transport = None
+        self.turn_lib = turn_library
+        allowed = library.fingerprints
+        if turn_library is not None:          # opt-in turning: its validated goals too
+            allowed = allowed | turn_library.fingerprints
         try:
             if c55.M55_LOCOMOTION_DISPATCH_ENABLED:
-                self.transport = RclpyPhaseTransport(n, cfg, library.fingerprints)
+                self.transport = RclpyPhaseTransport(n, cfg, allowed)
             else:
-                self.transport = loc.ShadowTransport(library.fingerprints)
-            self.session = loc.LocomotionSession(cfg, library, self.transport)
+                self.transport = loc.ShadowTransport(allowed)
+            self.session = loc.LocomotionSession(cfg, library, self.transport,
+                                                 turn_library=turn_library,
+                                                 turn_config=turn_config)
             self.String = String
             self.status_pub = n.create_publisher(String, c55.STATUS_TOPIC, 10)
             n.create_subscription(Twist, cfg.command.topic, self._on_twist, 10)
@@ -208,10 +214,19 @@ class LocomotionNode:
             with open(os.path.join(evidence_dir, 'library.json'), 'w') as f:
                 json.dump({'config': cfg.to_dict(), 'library': library.describe(),
                            'non_claims': list(c55.NON_CLAIMS)}, f, indent=1, sort_keys=True)
+            if turn_library is not None:      # a separate file: library.json is unchanged
+                with open(os.path.join(evidence_dir, 'turn_library.json'), 'w') as f:
+                    json.dump({'turn_config': turn_config.to_dict(),
+                               'turn_library': turn_library.describe(),
+                               'non_claims': list(c55.NON_CLAIMS)}, f, indent=1, sort_keys=True)
         n.get_logger().info(
             f'{c55.MILESTONE} locomotion node up in {self.transport.mode.upper()} mode '
             f'(dispatch gate {c55.M55_LOCOMOTION_DISPATCH_ENABLED}); levels '
             f'{[round(v * 1000, 2) for v in library.speeds_m_s]} mm/s')
+        if turn_library is not None:
+            n.get_logger().info(
+                f'in-place turning ENABLED (--turning): yaw levels '
+                f'{[round(v, 5) for v in turn_library.speeds_m_s]} rad/s')
         if self.transport.mode == 'shadow':
             n.get_logger().warning(c55.M55_DISPATCH_DISABLED_MESSAGE)
 
@@ -312,6 +327,9 @@ def parse_args(argv):
                     'nothing to the controller.')
     p.add_argument('--evidence-dir', default='',
                    help='write events.jsonl, library.json and final_status.json here')
+    p.add_argument('--turning', action='store_true',
+                   help='also build the opt-in in-place turning gait (config m55_turning.yaml) '
+                        'and accept pure angular.z commands; without it angular.z is rejected')
     return p.parse_args(argv)
 
 
@@ -325,10 +343,20 @@ def main(argv=None):
     print(f'{c55.MILESTONE}: building and validating the crawl templates '
           f'({len(cfg.gait.stride_levels_m)} levels, ~20 s each) ...', flush=True)
     library = loc.build_library(cfg, progress=lambda m: print('  ' + m, flush=True))
+    turn_library = tcfg = None
+    if args.turning:
+        tcfg = loc.load_turn_config(cfg)
+        print(f'{c55.MILESTONE}: --turning: building and validating the in-place turning '
+              f'templates ({len(tcfg.yaw_levels_rad)} levels, ~15 s each) ...', flush=True)
+        turn_library = loc.build_turn_library(cfg, tcfg,
+                                              progress=lambda m: print('  ' + m, flush=True))
     rclpy.init(args=sys.argv if argv is None else argv)
     node = None
     try:
-        node = LocomotionNode(cfg, library, evidence_dir=args.evidence_dir or None)
+        # opt-in turning only: without --turning the node is constructed exactly as before
+        turning = {} if turn_library is None else {'turn_library': turn_library,
+                                                   'turn_config': tcfg}
+        node = LocomotionNode(cfg, library, evidence_dir=args.evidence_dir or None, **turning)
         executor = SingleThreadedExecutor()
         executor.add_node(node.node)
         try:

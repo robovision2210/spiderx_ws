@@ -16,6 +16,9 @@ argument changes that.
 
 The node designs and validates its crawl templates at start-up (~20 s per speed level) before
 its services appear. Simulation development only; no hardware driver, no serial device.
+
+turning:=true starts the node with --turning (opt-in in-place turning, m55_turning.yaml; ~15 s
+more per turning level). The default (false) starts it exactly as before.
 """
 
 import os
@@ -23,6 +26,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -46,6 +50,15 @@ def generate_launch_description():
         name='spiderx_locomotion',
         output='screen',
         arguments=['--evidence-dir', LaunchConfiguration('evidence_dir')],
+        condition=UnlessCondition(LaunchConfiguration('turning')),
+    )
+    locomotion_turning = Node(
+        package='spiderx_controller',
+        executable='m55_locomotion_node',
+        name='spiderx_locomotion',
+        output='screen',
+        arguments=['--evidence-dir', LaunchConfiguration('evidence_dir'), '--turning'],
+        condition=IfCondition(LaunchConfiguration('turning')),
     )
 
     return LaunchDescription([
@@ -54,6 +67,9 @@ def generate_launch_description():
                               description='true: Gazebo server only (EGL rendering; untested).'),
         DeclareLaunchArgument('evidence_dir', default_value='',
                               description='directory for the node evidence files (empty: off)'),
+        DeclareLaunchArgument('turning', default_value='false',
+                              description='true: opt-in in-place turning (--turning)'),
         bench,
         locomotion,
+        locomotion_turning,
     ])

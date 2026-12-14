@@ -42,6 +42,14 @@ Validation of a template (every check named, nothing clamped):
   spline        the controller's cubic-Hermite interpolation of the dispatched waypoints stays
                 within spline_tolerance_rad of the dense IK path, and keeps the static margin
 Labels: static margin = quasi-static APPROXIMATION (no dynamics, no slip, no contact model).
+
+In-place turning (opt-in: TurnParams, build_turn_template; schema TURN_SCHEMA)
+-----------------------------------------------------------------------------
+The same phase sequence and checks, about the centroid of the neutral foot tips: shift S_k turns
+the body by k/4 of the cycle's yaw (plus the same sway rule), each swing moves its foot along an
+arc about the centroid to its neutral tip in the turned frame, and S5 ends in the neutral stance
+turned by the full yaw. Counter-clockwise (seen from above) is direction +1; clockwise is the
+same template in reverse time. Crawl templates and their arithmetic are unchanged.
 """
 
 from dataclasses import dataclass, field
@@ -153,6 +161,130 @@ class CrawlCycle:
         """{leg: foot target in base_link} (no body rotation; body height constant)."""
         body, feet, _ = self.state(t)
         return {leg: (f[0] - body[0], f[1] - body[1], f[2]) for leg, f in feet.items()}
+
+
+# ---------------------------------------------------------------- in-place turning (opt-in)
+TURN_SCHEMA = 'spiderx.m55.turn_template/1'
+MAX_TURN_YAW_RAD = 0.5              # design guard: body yaw per turning cycle
+
+
+@dataclass(frozen=True)
+class TurnParams:
+    """One in-place turning cycle: the CrawlParams fields and bounds, with yaw_rad (|body yaw per
+    cycle|, rad) in place of stride_m."""
+    yaw_rad: float
+    lift_m: float
+    min_shift_s: float
+    min_swing_s: float
+    design_margin_m: float
+    min_margin_m: float
+    max_joint_speed_rad_s: float
+    speed_use: float
+    point_dt_s: float
+    check_dt_s: float
+    spline_tolerance_rad: float
+
+    @property
+    def stride_m(self):
+        """The per-cycle amount used to order levels (rad for a turn, not metres)."""
+        return self.yaw_rad
+
+    def check(self):
+        CrawlParams(self.yaw_rad, self.lift_m, self.min_shift_s, self.min_swing_s,
+                    self.design_margin_m, self.min_margin_m, self.max_joint_speed_rad_s,
+                    self.speed_use, self.point_dt_s, self.check_dt_s,
+                    self.spline_tolerance_rad).check()
+        if self.yaw_rad > MAX_TURN_YAW_RAD:
+            raise CrawlError(f'yaw_rad must be <= {MAX_TURN_YAW_RAD} rad per cycle')
+
+
+def _rotate(p, c, a):
+    """(x, y) of the point p rotated by a (rad, counter-clockwise) about c."""
+    ca, sa = math.cos(a), math.sin(a)
+    dx, dy = p[0] - c[0], p[1] - c[1]
+    return (c[0] + ca * dx - sa * dy, c[1] + sa * dx + ca * dy)
+
+
+def _in_body(body, feet):
+    """{leg: base_link target} of world feet for the body pose (x, y, yaw); heights unchanged
+    (body level, height constant)."""
+    ca, sa = math.cos(body[2]), math.sin(body[2])
+    out = {}
+    for leg, f in feet.items():
+        dx, dy = f[0] - body[0], f[1] - body[1]
+        out[leg] = (ca * dx + sa * dy, -sa * dx + ca * dy, f[2])
+    return out
+
+
+@dataclass
+class TurnCycle:
+    """One designed COUNTER-CLOCKWISE in-place turning cycle (seen from above, +yaw_rad): world
+    body pose (x, y, yaw) and feet as functions of time, in the frame of the body at the cycle
+    start. The body turns about `center`, the centroid of the neutral foot tips, and every foot
+    moves along an arc about it. Phase sequence and timing rules are the crawl's:
+        S1 W(rear_left) S2 W(front_left) S3 W(rear_right) S4 W(front_right) S5
+    * shift S_k (four feet down): the body moves smoothly to the nominal pose after k/4 of the
+      turn plus a sway (translation) chosen as in the crawl; S5 removes the sway;
+    * swing W(leg) (three feet down, body still): the foot moves along its arc by yaw_rad with
+      the crawl's lift profile.
+    At the end every foot is back at its neutral tip in the turned body frame (the neutral
+    stance), so the cycle starts and ends in the crawl's neutral stance, at rest."""
+    params: TurnParams
+    tips: dict
+    center: tuple
+    phases: list = field(default_factory=list)
+    sway: list = field(default_factory=list)
+
+    @property
+    def cycle_s(self):
+        return self.phases[-1].t1
+
+    @property
+    def yaw_rate_rad_s(self):
+        return self.params.yaw_rad / self.cycle_s
+
+    def retime(self, durations):
+        t = 0.0
+        for ph, d in zip(self.phases, durations):
+            ph.t0, ph.t1 = t, t + d
+            t += d
+
+    def pose(self, s):
+        """Nominal body pose (x, y, yaw) after the fraction s of the turn (no sway)."""
+        a = s * self.params.yaw_rad
+        x, y = _rotate((0.0, 0.0), self.center, a)
+        return (x, y, a)
+
+    def foot_end(self, leg):
+        """World position of `leg` after its swing (its tip turned about the centre)."""
+        f = self.tips[leg]
+        x, y = _rotate(f, self.center, self.params.yaw_rad)
+        return (x, y, f[2])
+
+    def state(self, t):
+        """(body (x, y, yaw), {leg: world foot (x, y, z)}, swinging leg or None) at time t."""
+        t = min(max(t, 0.0), self.cycle_s)
+        feet = {leg: tuple(tip) for leg, tip in self.tips.items()}
+        for ph in self.phases:
+            if t >= ph.t1 and ph.kind == 'swing':
+                feet[ph.leg] = self.foot_end(ph.leg)
+            if ph.t0 <= t <= ph.t1 and (t < ph.t1 or ph is self.phases[-1]):
+                u = (t - ph.t0) / (ph.t1 - ph.t0)
+                s = _smooth(u)
+                if ph.kind == 'shift':
+                    body = tuple(a + (b - a) * s for a, b in zip(ph.body0, ph.body1))
+                    return body, feet, None
+                f0 = ph.foot0
+                x, y = _rotate(f0, self.center, self.params.yaw_rad * s)
+                z = f0[2] + self.params.lift_m * (1 - math.cos(2 * math.pi * u)) / 2
+                feet[ph.leg] = (x, y, z)
+                return ph.body0, feet, ph.leg
+        return self.phases[-1].body1, feet, None
+
+    def foot_targets(self, t):
+        """{leg: foot target in base_link} (body level, height constant)."""
+        body, feet, _ = self.state(t)
+        return _in_body(body, feet)
 
 
 def _inset_triangle(tri, m):
@@ -273,6 +405,56 @@ class CrawlDesigner:
         self.time_phases(cyc)
         return cyc
 
+    def com_world_pose(self, body, targets, reference=None):
+        """World horizontal COM for the body pose (x, y, yaw) and base_link foot targets."""
+        q = self.joints(targets, reference)
+        return _com_xy(body, self.mass.com(q)), q
+
+    def design_turn(self, p):
+        """The counter-clockwise TurnCycle for TurnParams p: the crawl's sway rule (each swing's
+        mean COM inside its support triangle inset by design_margin_m), with the body yawing
+        k * yaw_rad / 4 by shift k about the centroid of the neutral tips."""
+        p.check()
+        n = len(self.tips)
+        center = (sum(t[0] for t in self.tips.values()) / n,
+                  sum(t[1] for t in self.tips.values()) / n)
+        cyc = TurnCycle(p, self.tips, center)
+        feet = {leg: tuple(t) for leg, t in self.tips.items()}
+        body, t = (0.0, 0.0, 0.0), 0.0
+        for k, leg in enumerate(ORDER_FORWARD, start=1):
+            support = tuple(lg for lg in lk.ALL_LEGS if lg != leg)
+            inset = _inset_triangle([feet[lg][:2] for lg in support], p.design_margin_m)
+            if inset is None:
+                raise CrawlError(f'design: support triangle for {leg} too small for the margin')
+            nominal = cyc.pose(k / 4)
+            end = cyc.foot_end(leg)
+            sway = (0.0, 0.0)
+            for _ in range(6):                        # fixed point: COM depends on the posture
+                b = (nominal[0] + sway[0], nominal[1] + sway[1], nominal[2])
+                c_start, _ = self.com_world_pose(b, _in_body(b, feet))
+                landed = dict(feet)
+                landed[leg] = end
+                c_end, _ = self.com_world_pose(b, _in_body(b, landed))
+                mean = ((c_start[0] + c_end[0]) / 2, (c_start[1] + c_end[1]) / 2)
+                target = _closest_in_polygon(mean, inset)
+                corr = (target[0] - mean[0], target[1] - mean[1])
+                sway = (sway[0] + corr[0], sway[1] + corr[1])
+                if math.hypot(*corr) < 1e-7:
+                    break
+            new_body = (nominal[0] + sway[0], nominal[1] + sway[1], nominal[2])
+            cyc.sway.append(sway)
+            cyc.phases.append(Phase('shift', t, t + 1.0, body, new_body,
+                                    support=tuple(lk.ALL_LEGS)))
+            t += 1.0
+            body = new_body
+            cyc.phases.append(Phase('swing', t, t + 1.0, body, body, leg, feet[leg], support))
+            t += 1.0
+            feet[leg] = end
+        cyc.phases.append(Phase('shift', t, t + 1.0, body, cyc.pose(1.0),
+                                support=tuple(lk.ALL_LEGS)))
+        self.time_phases(cyc)
+        return cyc
+
     def time_phases(self, cyc, samples=200):
         """Give every phase the shortest duration (a multiple of point_dt_s, at least its minimum)
         whose peak joint speed is <= speed_use * max_joint_speed. On a fixed path with a fixed
@@ -351,7 +533,26 @@ def _hermite(pa, pb, t):
 
 def build_template(designer, p, fd_eps=1e-4):
     """Design, sample and validate the forward template. Raises CrawlError on any failed check."""
-    cyc = designer.design(p)
+    return _build(designer, designer.design(p), p, fd_eps)
+
+
+def build_turn_template(designer, p, fd_eps=1e-4):
+    """Design, sample and validate the counter-clockwise in-place turning template (TurnParams;
+    clockwise is its reverse in time). Raises CrawlError on any failed check."""
+    return _build(designer, designer.design_turn(p), p, fd_eps)
+
+
+def _com_xy(body, c):
+    """Horizontal world COM for a body pose (x, y) (a crawl: no rotation, the original
+    arithmetic) or (x, y, yaw) (a turn); c is the COM in base_link."""
+    if len(body) == 2:
+        return (body[0] + c[0], body[1] + c[1])
+    ca, sa = math.cos(body[2]), math.sin(body[2])
+    return (body[0] + ca * c[0] - sa * c[1], body[1] + sa * c[0] + ca * c[1])
+
+
+def _build(designer, cyc, p, fd_eps):
+    """Sample and validate a designed cycle (CrawlCycle or TurnCycle) as a FORWARD template."""
     names = designer.joint_order
     T = cyc.cycle_s
     ref = {n: 0.0 for n in names}
@@ -369,7 +570,7 @@ def build_template(designer, p, fd_eps=1e-4):
         q = q_at(t, prev)
         body, feet, swing = cyc.state(t)
         c = designer.mass.com(q)
-        com = (body[0] + c[0], body[1] + c[1])
+        com = _com_xy(body, c)
         support = [feet[lg][:2] for lg in lk.ALL_LEGS if lg != swing]
         m = gm.stability_margin(com, support)
         if m is None or m < worst_margin[0]:
@@ -417,13 +618,18 @@ def build_template(designer, p, fd_eps=1e-4):
         body, feet, swing = cyc.state(t)
         c = designer.mass.com(h)
         support = [feet[lg][:2] for lg in lk.ALL_LEGS if lg != swing]
-        m = gm.stability_margin((body[0] + c[0], body[1] + c[1]), support)
+        m = gm.stability_margin(_com_xy(body, c), support)
         m = -math.inf if m is None else m
         if m < spline_margin[0]:
             spline_margin = (m, t)
+    if isinstance(cyc, TurnCycle):
+        head = {'schema': TURN_SCHEMA, 'direction': 1, 'yaw_rad': p.yaw_rad, 'cycle_s': T,
+                'yaw_rate_rad_s': p.yaw_rad / T, 'center_m': list(cyc.center)}
+    else:
+        head = {'schema': SCHEMA, 'direction': 1, 'stride_m': p.stride_m, 'cycle_s': T,
+                'speed_m_s': cyc.speed_m_s}
     report = {
-        'schema': SCHEMA, 'direction': 1, 'stride_m': p.stride_m, 'cycle_s': T,
-        'speed_m_s': cyc.speed_m_s, 'lift_m': p.lift_m, 'points': len(pts),
+        **head, 'lift_m': p.lift_m, 'points': len(pts),
         'phase_durations_s': [round(d, 9) for d in cyc.durations],
         'sway_m': [list(s) for s in cyc.sway],
         'min_static_margin_m': worst_margin[0], 'min_static_margin_time_s': worst_margin[1],
@@ -458,6 +664,11 @@ def build_template(designer, p, fd_eps=1e-4):
                         f'({worst_speed[1]})')
     if spline_err[0] > p.spline_tolerance_rad:
         failures.append(f'spline: {spline_err[0]:.5f} rad > {p.spline_tolerance_rad} rad')
+    if isinstance(cyc, TurnCycle):
+        report['labels']['turn'] = ('in place, counter-clockwise about the centroid of the '
+                                    'neutral foot tips (clockwise = this template reversed '
+                                    'in time); body yaw interpolated with the shift profile; '
+                                    'feet move along arcs; no slip assumed')
     report['failures'] = failures
     if failures:
         raise CrawlError('; '.join(failures))
@@ -476,4 +687,5 @@ def load_designer(urdf_root=None):
 
 
 __all__ = ['CrawlParams', 'CrawlCycle', 'CrawlDesigner', 'CrawlTemplate', 'CrawlError',
-           'build_template', 'load_designer', 'ORDER_FORWARD', 'SCHEMA']
+           'build_template', 'load_designer', 'ORDER_FORWARD', 'SCHEMA', 'TurnParams',
+           'TurnCycle', 'build_turn_template', 'TURN_SCHEMA', 'MAX_TURN_YAW_RAD']

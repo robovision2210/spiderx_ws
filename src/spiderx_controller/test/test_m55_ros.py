@@ -370,17 +370,36 @@ def test_walking_launch_is_free_base_with_the_locomotion_node():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     ld = mod.generate_launch_description()
+    from launch.conditions import IfCondition, UnlessCondition
     args = {e.name: e.default_value for e in ld.entities if isinstance(e, DeclareLaunchArgument)}
-    assert set(args) == {'rviz', 'headless', 'evidence_dir'}
+    assert set(args) == {'rviz', 'headless', 'evidence_dir', 'turning'}
+    assert ''.join(getattr(x, 'text', str(x)) for x in args['turning']) == 'false'
     includes = [e for e in ld.entities if isinstance(e, IncludeLaunchDescription)]
     locs = [''.join(getattr(x, 'text', str(x)) for x in
                     e.launch_description_source._LaunchDescriptionSource__location)
             for e in includes]
     assert len(locs) == 1 and locs[0].endswith('fortress_posture_hold.launch.py')
+    # one locomotion node either way: the default one exactly as before (no --turning), the
+    # opt-in one with --turning; their conditions are complementary on the `turning` argument
     nodes = [e for e in ld.entities if isinstance(e, Node)]
-    assert len(nodes) == 1
+    assert len(nodes) == 2
+    default = [nd for nd in nodes if type(nd.condition) is UnlessCondition]
+    turning = [nd for nd in nodes if type(nd.condition) is IfCondition]   # exact (a subclass)
+    assert len(default) == 1 and len(turning) == 1
+
+    def sub_text(a):
+        if isinstance(a, str):
+            return a
+        if isinstance(a, (list, tuple)):
+            return ''.join(sub_text(x) for x in a)
+        return getattr(a, 'text', None) or a.describe()
+
+    def argv(nd):
+        return [sub_text(a) for a in nd._Node__arguments]
+    assert '--turning' not in argv(default[0])
+    assert argv(turning[0]) == argv(default[0]) + ['--turning']
     text = open(path).read()
-    assert "executable='m55_locomotion_node'" in text and 'fixed_base' not in text
+    assert text.count("executable='m55_locomotion_node'") == 2 and 'fixed_base' not in text
     for w in ('enable', 'dispatch:=', 'gate', 'live'):
         assert w not in ''.join(args), w
 
