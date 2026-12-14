@@ -73,6 +73,11 @@ def generate_launch_description():
             'controllers_file', default_value='',
             description='Absolute path of the ros2_control controller YAML '
                         '(used only with enable_control:=true).'),
+        DeclareLaunchArgument(
+            'navigation', default_value='false',
+            description='true (M7): add the base_footprint and imu_link frames and the '
+                        'simulated IMU (/spiderx/imu). false (default): the description is '
+                        'unchanged.'),
     ]
 
     # Let Gazebo resolve model:// URIs under this package's share tree. Fortress reads
@@ -88,7 +93,8 @@ def generate_launch_description():
     robot_description = ParameterValue(
         Command(['xacro ', xacro_file, ' sim_backend:=fortress',
                  ' enable_control:=', enable_control,
-                 " controllers_file:='", LaunchConfiguration('controllers_file'), "'"]),
+                 " controllers_file:='", LaunchConfiguration('controllers_file'), "'",
+                 ' navigation:=', LaunchConfiguration('navigation')]),
         value_type=str)
 
     robot_state_publisher = Node(

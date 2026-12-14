@@ -30,6 +30,8 @@ install(PROGRAMS
   scripts/m55_teleop_keyboard
   scripts/m55_gait_feasibility
   scripts/m61_readiness_rehearsal
+  scripts/m7_leg_odometry_node
+  scripts/m7_nav_cmd_adapter
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -81,6 +83,9 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_m55_locomotion test/test_m55_locomotion.py TIMEOUT 300)
   ament_add_pytest_test(test_m55_gait test/test_m55_gait.py TIMEOUT 900)
   ament_add_pytest_test(test_m55_turning test/test_m55_turning.py TIMEOUT 600)
+  ament_add_pytest_test(test_m7_leg_odometry test/test_m7_leg_odometry.py TIMEOUT 600)
+  ament_add_pytest_test(test_m7_cmd_adapter test/test_m7_cmd_adapter.py TIMEOUT 300)
+  ament_add_pytest_test(test_m7_launch test/test_m7_launch.py TIMEOUT 120)
   ament_add_pytest_test(test_m55_ros test/test_m55_ros.py TIMEOUT 300)
   ament_add_pytest_test(test_m55_review test/test_m55_review.py TIMEOUT 300)
   ament_add_pytest_test(test_m55_rate_rule test/test_m55_rate_rule.py TIMEOUT 300)

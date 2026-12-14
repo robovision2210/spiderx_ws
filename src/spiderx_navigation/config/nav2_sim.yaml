@@ -1,0 +1,150 @@
+# Nav2 for the SpiderX M9 simulation run (spiderx_bringup fortress_m9_navigation.launch.py).
+# SIMULATION ONLY. Not a measured SpiderX capability: every velocity below is the M5.5
+# locomotion node's own level (a slow development joint-speed bound), not a hardware rating.
+#
+# Frames: base_footprint (REP-103, the description's navigation:=true: +x robot front, origin at
+# the centroid of the neutral foot tips); odom -> dummy_link from the M7 EKF; map -> odom from
+# AMCL on the M8 map.
+# Output: the controller publishes /cmd_vel_nav; spiderx_controller m7_nav_cmd_adapter turns it
+# into pure walking or pure in-place turning commands on /cmd_vel for the locomotion node
+# (started with --turning). The gait changes family or level only at a cycle boundary (about
+# 20-26 s), so the progress checker allows long stretches without movement.
+# Footprint: the earlier placeholder's measured mesh extents in base_link (x -0.043..0.145,
+# y -0.259..0.104, + 0.02 m margin), expressed in base_footprint.
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 5.0
+    min_x_velocity_threshold: 0.0001
+    min_y_velocity_threshold: 0.5
+    min_theta_velocity_threshold: 0.0005
+    failure_tolerance: 5.0
+    odom_topic: /odometry/filtered
+    progress_checker_plugin: "progress_checker"
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.02
+      movement_time_allowance: 240.0
+    general_goal_checker:
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.08
+      yaw_goal_tolerance: 6.3
+      stateful: true
+    FollowPath:
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      desired_linear_vel: 0.00234375            # the fastest walking level
+      lookahead_dist: 0.25
+      min_lookahead_dist: 0.15
+      max_lookahead_dist: 0.4
+      lookahead_time: 1.5
+      rotate_to_heading_angular_vel: 0.0128     # the fastest turning level (with lead-in)
+      transform_tolerance: 1.0
+      use_velocity_scaled_lookahead_dist: false
+      min_approach_linear_velocity: 0.0011      # above the slowest walking level
+      approach_velocity_scaling_dist: 0.05
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.0
+      use_regulated_linear_velocity_scaling: false
+      use_cost_regulated_linear_velocity_scaling: false
+      regulated_linear_scaling_min_radius: 0.9
+      regulated_linear_scaling_min_speed: 0.0011
+      use_rotate_to_heading: true
+      allow_reversing: false
+      rotate_to_heading_min_angle: 0.35
+      max_angular_accel: 0.05
+      max_robot_pose_search_dist: 5.0
+      use_interpolation: true
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 2.0
+      publish_frequency: 1.0
+      global_frame: odom
+      robot_base_frame: base_footprint
+      transform_tolerance: 1.0
+      rolling_window: true
+      width: 2
+      height: 2
+      resolution: 0.05
+      footprint: "[[-0.227, 0.114], [0.176, 0.114], [0.176, -0.114], [-0.227, -0.114]]"
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: "LaserScan"
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          raytrace_max_range: 4.0
+          raytrace_min_range: 0.15
+          obstacle_max_range: 3.0
+          obstacle_min_range: 0.15
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.25
+      always_send_full_costmap: true
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    expected_planner_frequency: 1.0
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.1
+      use_astar: false
+      allow_unknown: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 1.0
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_footprint
+      transform_tolerance: 1.0
+      resolution: 0.05
+      track_unknown_space: true
+      footprint: "[[-0.227, 0.114], [0.176, 0.114], [0.176, -0.114], [-0.227, -0.114]]"
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: true
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: "LaserScan"
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          raytrace_max_range: 4.0
+          raytrace_min_range: 0.15
+          obstacle_max_range: 3.0
+          obstacle_min_range: 0.15
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.25
+      always_send_full_costmap: true
+
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: base_footprint
+    odom_topic: /odometry/filtered
+    transform_tolerance: 1.0
+    bt_loop_duration: 10
+    default_server_timeout: 20

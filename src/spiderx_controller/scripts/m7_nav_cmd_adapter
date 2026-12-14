@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""M9 Nav2 command adapter (see spiderx_controller/m7_rclpy.py): /cmd_vel_nav (Nav2) ->
+/cmd_vel (the M5.5 locomotion node started with --turning): pure walking or pure in-place
+turning at the locomotion node's levels. It never arms the locomotion node.
+
+    ros2 run spiderx_controller m7_nav_cmd_adapter
+"""
+import sys
+
+from spiderx_controller.m7_rclpy import cmd_adapter_main
+
+if __name__ == '__main__':
+    sys.exit(cmd_adapter_main())
