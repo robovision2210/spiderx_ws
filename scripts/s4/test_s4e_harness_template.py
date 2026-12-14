@@ -7,7 +7,9 @@ recorded, enabled or restored for real, and no observer or teleop is started.
 
 Covered: the refusals before the launch (mode, installation, gates, ref, time, disk), the
 nominal shadow and live flows, the watchdog, an interruption, owned-only cleanup with unowned
-look-alike decoys left running, and the restore when no pid file exists yet.
+look-alike decoys left running, the restore when no pid file exists yet, and (H11) the run
+installation's gates recorded after a successful restore: the ordering in restore.sh, and the
+real run_install_gates.sh against a fake toolchain and installation (no ROS needed).
 
 Usage (stdlib only): cd scripts/s4 && python3 -m unittest -v test_s4e_harness_template"""
 import json
@@ -15,15 +17,20 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import score_s4d  # noqa: E402  (stdlib only at import; the H11 gate names)
+
 TEMPLATE = os.path.join(HERE, 's4e_harness_template')
 BRANCH = 'local/m55-s4e-h-20261119T000000Z'
 CONTRACT = 'src/spiderx_controller/spiderx_controller/m55_contract.py'
 GATE = 'src/spiderx_controller/test/m55_gate.py'
+M55_KEY = 'spiderx_controller.m55_contract.M55_LOCOMOTION_DISPATCH_ENABLED'
 
 
 def sh(*args, cwd=None):
@@ -100,6 +107,7 @@ class Harness(unittest.TestCase):
             'BAG_CMD': 'bash -c \'exec -a "ros2 bag record" sleep 300\'',
             'CAPTURE_CMD': 'echo "Publisher count: 0"',
             'RESTORE_CMD': f'echo restore >> {self.calls}; echo',
+            'RUN_GATES_CMD': f'echo gates >> {self.calls}',
         }
 
     @staticmethod
@@ -224,6 +232,13 @@ class Flows(Harness):
         log = self.nominal()
         self.assertIn(f'--enabling-ref {BRANCH} --delete-enabling-branch', log)
         self.assertNotIn('--verify-only', log)
+
+    def test_shadow_flow_records_the_run_installation_gates_after_the_restore(self):
+        os.makedirs(self.runinst)
+        log = self.nominal()
+        self.assertIn('run installation gates exit 0', log)
+        with open(self.calls) as f:
+            self.assertEqual(f.read().split(), ['restore', 'gates'])
 
 
 class Refusals(Harness):
@@ -371,6 +386,161 @@ class Safety(Harness):
         self.assertEqual(self.restore_calls(), 1)
         self.assertIn('--verify-only', self.read('restore.log'))
         self.assertNotIn('--launch-pid-file', self.read('restore.log'))
+
+
+class RestoreGates(Harness):
+    """H11: restore.sh records the run installation's gates only after a successful restore."""
+
+    def restore(self):
+        os.makedirs(self.run_dir, exist_ok=True)
+        r = subprocess.run(['bash', os.path.join(self.h, 'restore.sh'), self.run_dir],
+                           env=self.env, capture_output=True, text=True, timeout=60)
+        return r.returncode, r.stdout + r.stderr
+
+    def calls_seen(self):
+        if not os.path.exists(self.calls):
+            return []
+        with open(self.calls) as f:
+            return f.read().split()
+
+    def done(self):
+        return os.path.exists(os.path.join(self.run_dir, 'restore_done.flag'))
+
+    def test_recorded_after_a_successful_restore_then_idempotent(self):
+        os.makedirs(self.runinst)
+        rc, out = self.restore()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.calls_seen(), ['restore', 'gates'])
+        self.assertIn('run installation gates exit 0', out)
+        self.assertTrue(self.done())
+        rc, out = self.restore()
+        self.assertEqual(rc, 0, out)
+        self.assertIn('restore already done', out)
+        self.assertEqual(self.calls_seen(), ['restore', 'gates'])
+
+    def test_not_recorded_after_a_failed_restore(self):
+        os.makedirs(self.runinst)
+        self.env['RESTORE_CMD'] = f'echo restore >> {self.calls}; exit 1; echo'
+        rc, out = self.restore()
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(self.calls_seen(), ['restore'])
+        self.assertFalse(self.done())
+
+    def test_a_failed_gates_check_fails_the_restore_and_a_later_call_repeats_both(self):
+        os.makedirs(self.runinst)
+        self.env['RUN_GATES_CMD'] = f'echo gates >> {self.calls}; exit 1'
+        rc, out = self.restore()
+        self.assertEqual(rc, 1, out)
+        self.assertIn('run installation gates exit 1', out)
+        self.assertFalse(self.done())
+        rc, out = self.restore()
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(self.calls_seen(), ['restore', 'gates', 'restore', 'gates'])
+
+    def test_no_run_installation_no_gates(self):
+        rc, out = self.restore()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.calls_seen(), ['restore'])
+        self.assertIn('not built: no gates to record', out)
+        self.assertTrue(self.done())
+
+    def test_the_default_command_writes_where_the_scorer_reads(self):
+        os.makedirs(self.runinst)
+        del self.env['RUN_GATES_CMD']
+        self.env['ROS_SETUP'] = os.path.join(self.tmp, 'no_toolchain.bash')
+        rc, out = self.restore()
+        self.assertEqual(rc, 2, out)
+        self.assertIn(f'run_install_gates.sh {self.runinst} {self.run_dir}/../run_install_gates',
+                      out)
+        self.assertIn('cannot source the toolchain', out)
+        self.assertFalse(self.done())
+
+
+class RunInstallGatesScript(unittest.TestCase):
+    """The real run_install_gates.sh against a fake toolchain and installation (no ROS)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='s4e_run_gates_test_')
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.ros = os.path.join(self.tmp, 'ros_setup.bash')
+        with open(self.ros, 'w') as f:
+            f.write(f'export PATH={os.path.dirname(sys.executable)}:$PATH\n')
+        self.inst = os.path.join(self.tmp, 'install')
+        self.out = os.path.join(self.tmp, 'out')
+
+    @staticmethod
+    def package(root, m55=False):
+        pkg = os.path.join(root, 'spiderx_controller')
+        os.makedirs(pkg, exist_ok=True)
+        for name, txt in (('__init__.py', ''),
+                          ('m61_live_contract.py', 'M61_LIVE_DISPATCH_ENABLED = False\n'),
+                          ('m6_live_contract.py', 'LIVE_DISPATCH_ENABLED = False\n'),
+                          ('m55_contract.py', f'M55_LOCOMOTION_DISPATCH_ENABLED = {m55}\n')):
+            with open(os.path.join(pkg, name), 'w') as f:
+                f.write(txt)
+
+    def install(self, m55=False, site=None):
+        site = site or os.path.join(self.inst, 'lib', 'python3', 'site-packages')
+        self.package(site, m55)
+        os.makedirs(self.inst, exist_ok=True)
+        with open(os.path.join(self.inst, 'setup.bash'), 'w') as f:
+            f.write(f'export PYTHONPATH={site}${{PYTHONPATH:+:$PYTHONPATH}}\n')
+
+    def run_script(self, **env):
+        e = {'PATH': os.environ['PATH'], 'HOME': os.environ.get('HOME', '/root'),
+             'ROS_SETUP': self.ros}
+        e.update(env)
+        r = subprocess.run(['bash', os.path.join(TEMPLATE, 'run_install_gates.sh'), self.inst,
+                            self.out], env=e, capture_output=True, text=True, timeout=60)
+        return r.returncode, r.stdout + r.stderr
+
+    def load(self, name):
+        with open(os.path.join(self.out, name)) as f:
+            return json.load(f)
+
+    def test_all_false_passes_in_the_scorers_format(self):
+        self.install()
+        rc, out = self.run_script()
+        self.assertEqual(rc, 0, out)
+        self.assertIn('RUN INSTALLATION GATES: PASS', out)
+        g = self.load('run_install_gates.json')
+        self.assertEqual(g['install_base'], os.path.realpath(self.inst))
+        self.assertEqual(set(g['gates']), set(score_s4d.GATES))
+        self.assertTrue(all(v is False for v in g['gates'].values()))
+        self.assertTrue(self.load('run_install_modules.json')['all_from_this_installation'])
+
+    def test_a_true_gate_fails(self):
+        self.install(m55=True)
+        rc, out = self.run_script()
+        self.assertEqual(rc, 1, out)
+        self.assertIn('RUN INSTALLATION GATES: FAIL', out)
+        self.assertIs(self.load('run_install_gates.json')['gates'][M55_KEY], True)
+
+    def test_gate_modules_from_another_installation_fail(self):
+        self.install(site=os.path.join(self.tmp, 'elsewhere'))
+        rc, out = self.run_script()
+        self.assertEqual(rc, 1, out)
+        self.assertFalse(self.load('run_install_modules.json')['all_from_this_installation'])
+
+    def test_the_callers_environment_does_not_leak_in(self):
+        self.install()
+        decoy = os.path.join(self.tmp, 'decoy')
+        self.package(decoy, m55=True)
+        rc, out = self.run_script(PYTHONPATH=decoy)
+        self.assertEqual(rc, 0, out)
+        self.assertIs(self.load('run_install_gates.json')['gates'][M55_KEY], False)
+
+    def test_inputs_that_cannot_be_sourced_exit_2(self):
+        rc, out = self.run_script()
+        self.assertEqual(rc, 2, out)
+        self.assertIn('cannot source the run installation', out)
+        self.install()
+        rc, out = self.run_script(ROS_SETUP=os.path.join(self.tmp, 'missing.bash'))
+        self.assertEqual(rc, 2, out)
+        self.assertIn('cannot source the toolchain', out)
+        rc, out = self.run_script(OVERLAY_SETUP=os.path.join(self.tmp, 'missing_overlay.bash'))
+        self.assertEqual(rc, 2, out)
+        self.assertIn('cannot source the overlay', out)
 
 
 if __name__ == '__main__':

@@ -85,12 +85,14 @@ cd scripts/s4
   `Safety.test_an_interruption_stops_owned_processes_only_and_restores`. Explain the output.
 - **D3. Owned only.** Start `bash -c 'exec -a "ign gazebo server" sleep 300' &` yourself, then run
   `Flows`. Confirm your process survives and is *listed* in `cleanup.log`. Then kill it.
-- **D4. Add the missing piece.**
-  - The template does not yet record the run installation's gates after the restore; the scorer
-    needs that for H11. S4d-E had `run_install_gates.sh`, in
-    `docs/evidence/m55/s4d_e_live_20261111T113831Z/tools/`.
-  - Port it into the template and call it from `restore.sh`.
-  - Add a stub test.
+- **D4. The run installation's gates (H11).** The first template did not record them, so the
+  scorer could only read H11 as UNMEASURED. They are now recorded: `restore.sh` runs
+  `run_install_gates.sh` after a successful restore. It was ported from S4d-E's tool in
+  `docs/evidence/m55/s4d_e_live_20261111T113831Z/tools/`.
+  - In `RunInstallGatesScript`, make the fake installation's `m55_contract.py` say `True`.
+    Predict the exit code and the JSON before you run it.
+  - Remove `env -i` from the script and run `test_the_callers_environment_does_not_leak_in`. Why
+    does the S4d-M rule (OD12) verify the installation in a fresh environment?
 - **D5. Refusal order.** Which refusal wins when both the gates and the disk are wrong? Read
   `s4e_session.sh` and confirm with a test.
 

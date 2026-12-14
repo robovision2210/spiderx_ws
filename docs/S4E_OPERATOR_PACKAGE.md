@@ -52,6 +52,8 @@ source /opt/ros/humble/setup.bash && source <install>/setup.bash
 bash ~/s4e_run/h/watchdog.sh ~/s4e_run/session/run &        # armed first: 3600 s
 bash ~/s4e_run/h/guarded.sh ~/s4e_run/session ~/s4e_bags/shadow
 ```
+`ROS_SETUP` defaults to `/opt/ros/humble/setup.bash`. On any exit, the harness restores, then
+records your installation's gates in a fresh environment, in `~/s4e_run/session/run_install_gates/`.
 
 **Terminal B (yours; the physical keyboard).** Before you `go`, run the preflight:
 ```bash
@@ -118,7 +120,8 @@ Then the keys of contract §4.2:
 - `~/s4e_run/session/` as one archive:
   - `preflight.json`, `attestation.txt`;
   - `observer/observer.jsonl`, `observer/observer_summary.json`;
-  - `run/` (steps, node evidence, captures, scans, cleanup, restore logs).
+  - `run/` (steps, node evidence, captures, scans, cleanup, restore logs);
+  - `restore/` and `run_install_gates/`.
 - The bag's `metadata.yaml` and its sha256. The bag itself only if asked.
 - Your `xset q` output, and anything unexpected you saw on the screen.
 
@@ -127,7 +130,8 @@ The scorer then runs offline in Cloud:
 python3 scripts/s4/score_s4e.py --session <session> --bag <bag_0.db3> \
   --disabled-library docs/evidence/m55/s4c_l1_live_20261102T182303Z/disabled/library.json \
   --restore-report <session>/restore/restore_verify_<UTC>.txt \
-  --run-install-gates <json> --out <new dir> [--shadow]
+  --run-install-gates <session>/run_install_gates/run_install_gates.json \
+  --out <new dir> [--shadow]
 ```
 
 ## 7. Draft authorization (a): human-operated shadow rehearsal — NOT AUTHORIZED

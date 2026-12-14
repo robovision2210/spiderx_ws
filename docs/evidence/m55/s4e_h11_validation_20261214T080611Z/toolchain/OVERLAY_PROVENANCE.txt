@@ -1,0 +1,7 @@
+upstream https://github.com/ros-controls/gz_ros2_control.git tag 0.7.15 commit bfc5845aa7f0250cbc384773dba5c9847d609b95
+patch 14238400208d0452b98362da3173c0839feca0cde973d6403f03bb0d5dcd7bac 0001-plugin-node-parameter-overrides.patch
+patch 520e73cc59a68025b237347e7e54df64b45739048fcc90a623011f728cba6261 0002-destructor-no-second-node-removal.patch
+compiler x86_64-conda-linux-gnu-g++ (conda-forge gcc 15.3.0-8) 15.3.0
+toolchain /opt/mm/root/envs/humble
+library 0d5a873600020e45e224b36af9359d01dcde8687bddfeee676aa3d40ea59ccfb /root/spiderx_gz_overlay_ws_r2/install/gz_ros2_control/lib/libgz_ros2_control-system.so
+library bd32aac88fc2821d957cf5d99e3ea5ae13ec84ea758a06d6dcc67c85ce35e585 /root/spiderx_gz_overlay_ws_r2/install/gz_ros2_control/lib/libgz_hardware_plugins.so

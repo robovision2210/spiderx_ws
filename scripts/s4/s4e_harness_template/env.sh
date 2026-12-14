@@ -20,4 +20,9 @@
 : "${BAG_CMD:=ros2 bag record -s sqlite3 --include-hidden-topics -o $BAG /spiderx/locomotion/status /joint_states /spiderx/sim/world_poses /cmd_vel /leg_trajectory_controller/joint_trajectory /leg_trajectory_controller/controller_state /leg_trajectory_controller/follow_joint_trajectory/_action/feedback}"
 : "${CAPTURE_CMD:=timeout 20 ros2 topic info -v /leg_trajectory_controller/joint_trajectory}"
 : "${RESTORE_CMD:=bash $WS/scripts/m61_restore_and_verify_disabled.sh}"
+# H11: after a successful restore, the run installation's gates in a fresh environment.
+: "${ROS_SETUP:=/opt/ros/humble/setup.bash}"     # the ROS 2 toolchain (Cloud: /opt/mm/activate.sh)
+: "${OVERLAY_SETUP:=}"                           # optional overlay local_setup.bash, sourced before the run installation
+S4E_TEMPLATE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+: "${RUN_GATES_CMD:=bash $S4E_TEMPLATE_DIR/run_install_gates.sh $RUNINST $RUN/../run_install_gates}"
 : "${DRIVER_PATTERN:=s2_driver.py|s3_driver.py|s4a_driver.py|s4b_driver.py|s4c_driver.py|s4d_driver.py|s4d_e_driver.py}"

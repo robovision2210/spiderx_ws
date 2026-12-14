@@ -11,6 +11,9 @@ Derived from the tested S4d-E live harness: its tools are kept with that run's e
 1. Copy this directory to a run-local directory **outside the repository**.
 2. Set the parameters in `env.sh`, or export them: mode, workspace, run installation, baseline,
    and, for live, the recorded `local/m55-s4e-h-*` branch in `<session>/enabling_branch.txt`.
+   - `ROS_SETUP` is the toolchain: `/opt/ros/humble/setup.bash` by default; in Cloud,
+     `/opt/mm/activate.sh`.
+   - `OVERLAY_SETUP` is an optional overlay, sourced before the run installation.
 3. Arm the watchdog first, in the background: `bash watchdog.sh <session>/run &`.
 4. Run the session: `bash guarded.sh <session> <bag dir>`.
 5. At the PRE-KEY CHECKPOINT the operator checks the simulation, then writes
@@ -26,7 +29,8 @@ Derived from the tested S4d-E live harness: its tools are kept with that run's e
 | `guarded.sh` | Arms cleanup and restore on every exit, including an interruption before any pid file exists |
 | `watchdog.sh` | Deadline safety net: owned cleanup, then restore |
 | `cleanup.sh` | Stops only the processes this run recorded (launch session, recorder group). Look-alikes are listed, not killed; zombies are not running |
-| `restore.sh` | The disabled restore: `--verify-only` in shadow, the recorded branch in live. Idempotent |
+| `restore.sh` | The disabled restore: `--verify-only` in shadow, the recorded branch in live. Then, if the run installation was built, its gates (`RUN_GATES_CMD`). Idempotent: done only when both passed |
+| `run_install_gates.sh` | H11: the run installation's gates, checked in a fresh environment (`env -i`): the toolchain, the optional overlay, then only that installation. Writes `<session>/run_install_gates/run_install_gates.json`, the file `score_s4e.py --run-install-gates` reads |
 | `scan.sh` | The S2–S4d drivers running now, as JSON (H1) |
 
 ## Changes from the S4d-E harness, and why
@@ -43,3 +47,8 @@ Derived from the tested S4d-E live harness: its tools are kept with that run's e
   - `run/process_scan_{start,end}.json`;
   - captures, node evidence and the recorder log under `run/`.
 - **No driver.** The person types into the observer, in their own terminal.
+- **The run installation's gates are recorded after the restore** (H11), as S4d-E's
+  `restore_cmd.sh` did.
+  - The first version of this template lacked this step, so the scorer could only read H11 as
+    UNMEASURED.
+  - The toolchain path is a parameter, so the same script works on the owner's PC and in Cloud.
