@@ -1,0 +1,16 @@
+SPIDERX_REPO=/home/user/spiderx_ws; S2_BAG=<unset>
+== direct tests (not collected by colcon) 2026-12-14T08:14:44Z at 37cd6ecd2720b494093b74660700d86bc257f36b, fresh installation /root/spiderx_baseline_20261214T080611Z/install sourced
+-- src/spiderx_scripts/test (pytest)
+2 passed in 0.13s
+-- scripts/s2 (unittest)
+Ran 48 tests in 1.133s
+
+OK (skipped=3)
+-- scripts/s3 (unittest)
+Ran 86 tests in 9.250s
+
+OK
+-- scripts/s4 (unittest)
+Ran 378 tests in 135.244s
+
+OK
