@@ -123,12 +123,12 @@ The script completed (59 goals and 1 scripted cancel), but the frozen scorer rat
 - **The human step** ([operator package](docs/S4E_OPERATOR_PACKAGE.md)) needs the owner's own PC: a cloud session cannot carry real keystrokes.
 - **Not shown.** Human keyboard operation (no person has operated SpiderX through these tools), full S4 completion, unrestricted walking, hardware or navigation. Home-PC validation is pending.
 
-**M7–M9: turning, odometry, SLAM, AMCL and Nav2 (simulation only, cloud, 2026-12-16).** Two live
-runs ran from local enabling branches that were never pushed. The clone was restored to the disabled
-state and verified after each ([results](docs/M7_M9_SIMULATION_RESULTS.md),
+**M7–M9: turning, odometry, SLAM, AMCL and Nav2 (simulation only, cloud, 2026-12-16).** The live
+runs (A, B and an aborted first attempt at B) ran from local enabling branches that were never
+pushed. The clone was restored to the disabled state and verified after each ([results](docs/M7_M9_SIMULATION_RESULTS.md),
 [evidence](docs/evidence/m7/README.md)).
 - **Run A: turning, odometry and SLAM.** The robot walked 8 cycles (60 mm each) and turned 6 cycles
-  in place (+0.2977 / −0.2975 rad each).
+  in place (+0.2977 rad left, −0.2974 to −0.2975 rad right).
   - **Odometry.** The EKF (leg odometry + simulated IMU) ended 2.4 mm and 0.0007 rad from ground
     truth.
   - **Map.** slam_toolbox mapped the world; 96 % of the occupied cells lie within 5 cm of a real

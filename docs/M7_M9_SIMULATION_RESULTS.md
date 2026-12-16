@@ -15,7 +15,7 @@ time. Evidence: [`docs/evidence/m7/`](evidence/m7/README.md).
 
 | Milestone | Shown in simulation | Evidence |
 |---|---|---|
-| M5.5 turning | In-place turning at 0.3 rad per cycle: +0.2977 rad (left) and −0.2975 rad (right) per cycle in physics, pivoting about the foot centroid | run A |
+| M5.5 turning | In-place turning at 0.3 rad per cycle: +0.2976 to +0.2977 rad (left) and −0.2974 to −0.2975 rad (right) per cycle in physics, pivoting about the foot centroid | runs A and B |
 | M7 odometry | Leg odometry `/spiderx/leg_odometry`; the EKF fuses it with the simulated IMU and publishes `odom → dummy_link`; drift measured against ground truth; the REP-103 frame `base_footprint` | run A |
 | M8 SLAM | slam_toolbox built a map of `spiderx_fortress.sdf` while the robot walked and turned | run A |
 | M8 AMCL | AMCL localized on that map: within 4.5 mm while the robot walked to goal 1, up to 31 mm after its turn in place | run B |
@@ -113,7 +113,8 @@ wall-time cap.
 - **Outcome.** Complete: exit 0, no rejection, no fault. Tilt stayed ≤ 0.0070 rad and the body
   height within 0.7 mm. Every process exited cleanly.
 - **Gait in physics.** Every walking cycle moved +59.9 mm, with yaw −0.0008 to −0.0014 rad.
-  Every turning cycle turned +0.2977 rad (left) or −0.2975 rad (right) about the foot centroid.
+  Every turning cycle turned +0.2977 rad (left) or −0.2974 to −0.2975 rad (right) about the foot
+  centroid.
 - **Drift against ground truth** over 0.436 m net and 1.83 rad turned:
 
   | Estimate | Final position error | Final yaw error |
@@ -140,7 +141,7 @@ wall-time cap.
   about 0.40 while its GUI was recorded.
 - **Goals.** Distances of `base_footprint` from each goal when Nav2 reported the result:
 
-  | Goal | Nav2 | AMCL estimate | Ground truth |
+  | Goal | Nav2 | Distance by AMCL | Distance by ground truth |
   |---|---|---|---|
   | 1, 0.25 m ahead | SUCCEEDED after 67 s (simulated) | 7.9 cm | 7.6 cm |
   | 2, 0.25 m left of goal 1 | SUCCEEDED after 173 s (simulated) | 8.2 cm | **9.1 cm**, outside the 8 cm tolerance |

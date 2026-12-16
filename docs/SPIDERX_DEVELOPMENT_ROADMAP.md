@@ -169,7 +169,7 @@ Renamed from "M5 – `/cmd_vel` → gait bridge" by owner decision D1 (see [M5 p
 - [x] Keyboard teleop `m55_teleop_keyboard` (Cloud: logic and isolated domain; not yet on a real terminal)
 - [ ] Phase 1: shadow keyboard session on the owner's PC (no motion)
 - [ ] Phases 2–4: fixed-base crawl, bounded free-base crawl, keyboard walking (separate enabling change and approval)
-- [x] Turning (ωz), simulation only: an opt-in in-place turning gait (`--turning`), 0.1/0.2/0.3 rad per cycle; in Cloud Gazebo +0.2977 rad (left) and −0.2975 rad (right) per 0.3 rad cycle ([M7–M9 results](M7_M9_SIMULATION_RESULTS.md), run A). The keyboard teleop still rejects turning keys
+- [x] Turning (ωz), simulation only: an opt-in in-place turning gait (`--turning`), 0.1/0.2/0.3 rad per cycle; in Cloud Gazebo +0.2976 to +0.2977 rad (left) and −0.2974 to −0.2975 rad (right) per 0.3 rad cycle ([M7–M9 results](M7_M9_SIMULATION_RESULTS.md), run A). The keyboard teleop still rejects turning keys
 - [ ] Sideways motion (vy): needs a validated sideways gait
 
 ## M7 – Odometry and state estimation ✅ simulation only (Cloud, 2026-12-16)

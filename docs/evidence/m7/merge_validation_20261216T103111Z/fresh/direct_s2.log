@@ -1,0 +1,63 @@
+test_max_gap_includes_the_interval_edges (test_adjudicate_s2.Alignment.test_max_gap_includes_the_interval_edges) ... ok
+test_offset_from_statuses_received_by_both (test_adjudicate_s2.Alignment.test_offset_from_statuses_received_by_both) ... ok
+test_too_few_pairs (test_adjudicate_s2.Alignment.test_too_few_pairs) ... ok
+test_does_not_modify_the_frozen_record (test_adjudicate_s2.Overall.test_does_not_modify_the_frozen_record) ... ok
+test_label (test_adjudicate_s2.Overall.test_label) ... ok
+test_pass_needs_every_criterion_and_a_supported_plant (test_adjudicate_s2.Overall.test_pass_needs_every_criterion_and_a_supported_plant) ... ok
+test_cancel_long_after_the_goal_response_without_feedback_is_not_na (test_adjudicate_s2.P2Amendment.test_cancel_long_after_the_goal_response_without_feedback_is_not_na) ... ok
+test_cancel_rejected_by_the_server_is_not_na (test_adjudicate_s2.P2Amendment.test_cancel_rejected_by_the_server_is_not_na) ... ok
+test_feedback_not_attributable_to_one_goal (test_adjudicate_s2.P2Amendment.test_feedback_not_attributable_to_one_goal) ... ok
+test_final_cancel_without_the_scripted_estop_is_not_na (test_adjudicate_s2.P2Amendment.test_final_cancel_without_the_scripted_estop_is_not_na) ... ok
+test_missing_feedback_on_a_normal_goal_stays_unmeasured (test_adjudicate_s2.P2Amendment.test_missing_feedback_on_a_normal_goal_stays_unmeasured) ... ok
+test_planned_early_estop_without_feedback_is_na (test_adjudicate_s2.P2Amendment.test_planned_early_estop_without_feedback_is_na) ... ok
+test_refusal_before_the_estop_is_not_na (test_adjudicate_s2.P2Amendment.test_refusal_before_the_estop_is_not_na) ... ok
+test_tracking_limit_unchanged (test_adjudicate_s2.P2Amendment.test_tracking_limit_unchanged) ... ok
+test_unexpected_cancellation_mid_script (test_adjudicate_s2.P2Amendment.test_unexpected_cancellation_mid_script) ... ok
+test_a_frozen_term_failure_still_fails (test_adjudicate_s2.P4Amendment.test_a_frozen_term_failure_still_fails) ... ok
+test_absent_topic_is_never_zero_by_default (test_adjudicate_s2.P4Amendment.test_absent_topic_is_never_zero_by_default) ... ok
+test_absent_topic_with_adequate_evidence_supports_zero (test_adjudicate_s2.P4Amendment.test_absent_topic_with_adequate_evidence_supports_zero) ... ok
+test_absent_topic_with_insufficient_evidence_stays_unmeasured (test_adjudicate_s2.P4Amendment.test_absent_topic_with_insufficient_evidence_stays_unmeasured) ... ok
+test_present_topic_with_an_unexpected_command_fails (test_adjudicate_s2.P4Amendment.test_present_topic_with_an_unexpected_command_fails) ... ok
+test_present_topic_without_messages_is_zero (test_adjudicate_s2.P4Amendment.test_present_topic_without_messages_is_zero) ... ok
+test_constant_joint_is_unmeasured_not_fabricated (test_response_law.Excitation.test_constant_joint_is_unmeasured_not_fabricated) ... ok
+test_no_commands_is_insufficient (test_response_law.Excitation.test_no_commands_is_insufficient) ... ok
+test_fit_has_no_search_interval (test_response_law.GainRecovery.test_fit_has_no_search_interval) ... ok
+test_gain_0_1_is_recovered_and_supported (test_response_law.GainRecovery.test_gain_0_1_is_recovered_and_supported) ... ok
+test_gain_1_0_is_recovered_and_supported (test_response_law.GainRecovery.test_gain_1_0_is_recovered_and_supported) ... ok
+test_wrong_expected_gain_is_rejected (test_response_law.GainRecovery.test_wrong_expected_gain_is_rejected) ... ok
+test_goal_ids_without_status_are_reported_not_guessed (test_response_law.GoalsAndHolds.test_goal_ids_without_status_are_reported_not_guessed) ... ok
+test_multiple_goals_and_a_cancelled_final_goal (test_response_law.GoalsAndHolds.test_multiple_goals_and_a_cancelled_final_goal) ... ok
+test_bag_unchanged_by_reading (test_response_law.OriginalBagRegression.test_bag_unchanged_by_reading) ... skipped 'set S2_BAG to the 2026-10-29 bag_0.db3'
+test_original_tracking_findings (test_response_law.OriginalBagRegression.test_original_tracking_findings) ... skipped 'set S2_BAG to the 2026-10-29 bag_0.db3'
+test_recorded_gain_0_1_is_recovered (test_response_law.OriginalBagRegression.test_recorded_gain_0_1_is_recovered) ... skipped 'set S2_BAG to the 2026-10-29 bag_0.db3'
+test_joint_name_permutations_change_nothing (test_response_law.RecordingFaults.test_joint_name_permutations_change_nothing) ... ok
+test_missing_updates_and_out_of_order_receipt (test_response_law.RecordingFaults.test_missing_updates_and_out_of_order_receipt) ... ok
+test_non_finite_and_conflicting_samples_are_excluded (test_response_law.RecordingFaults.test_non_finite_and_conflicting_samples_are_excluded) ... ok
+test_successful_run_without_a_crossing (test_response_law.Tracking.test_successful_run_without_a_crossing) ... ok
+test_command_recorded_against_the_wrong_update_is_contradicted (test_response_law.WrongTimingMustNotPass.test_command_recorded_against_the_wrong_update_is_contradicted) ... ok
+test_controller_state_stamps_outside_the_window_are_not_used (test_response_law.WrongTimingMustNotPass.test_controller_state_stamps_outside_the_window_are_not_used) ... ok
+test_feedback_stamped_one_update_late_is_excluded (test_response_law.WrongTimingMustNotPass.test_feedback_stamped_one_update_late_is_excluded) ... ok
+test_one_update_command_delay_is_contradicted (test_response_law.WrongTimingMustNotPass.test_one_update_command_delay_is_contradicted) ... ok
+test_a_driver_error_presses_the_emergency_stop (test_s2_driver_live.LiveBranch.test_a_driver_error_presses_the_emergency_stop) ... ok
+test_above_rtf_1_6_the_lease_may_add_a_phase_and_the_driver_stops_at_59 (test_s2_driver_live.LiveBranch.test_above_rtf_1_6_the_lease_may_add_a_phase_and_the_driver_stops_at_59)
+The kill comes <= 0.5 s (2 Hz status) after dispatch and the lease expires 0.55 s ... ok
+test_an_aborted_goal_stops_the_script (test_s2_driver_live.LiveBranch.test_an_aborted_goal_stops_the_script) ... /opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:599: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbqq7az5w/driver.jsonl' mode='w' encoding='utf-8'>
+  self.tokens.append(ValueToken(start_mark, end_mark))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_live_branch_completes_at_rtf_0_20 (test_s2_driver_live.LiveBranch.test_live_branch_completes_at_rtf_0_20) ... ok
+test_live_branch_completes_at_rtf_1_0 (test_s2_driver_live.LiveBranch.test_live_branch_completes_at_rtf_1_0) ... /home/user/spiderx_m7/scripts/s2/s2_driver.py:99: ResourceWarning: unclosed file <_io.FileIO name='/tmp/tmp9xmtu1jj/driver.jsonl' mode='wb' closefd=True>
+  def _spin(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_live_branch_completes_the_59_goal_script_at_rtf_0_59 (test_s2_driver_live.LiveBranch.test_live_branch_completes_the_59_goal_script_at_rtf_0_59) ... ok
+test_shadow_branch_plans_58_goals (test_s2_driver_live.LiveBranch.test_shadow_branch_plans_58_goals) ... /opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:599: ResourceWarning: unclosed file <_io.FileIO name='/tmp/tmp3kmbr_vw/driver.jsonl' mode='wb' closefd=True>
+  self.tokens.append(ValueToken(start_mark, end_mark))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_tracking_error_above_0_02_stops_at_once (test_s2_driver_live.LiveBranch.test_tracking_error_above_0_02_stops_at_once) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 1.373s
+
+OK (skipped=3)

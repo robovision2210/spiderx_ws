@@ -11,6 +11,7 @@ state and verified (`scripts/m61_restore_and_verify_disabled.sh`). The results a
 | [`run_a_m8_live_20261216T094809Z/`](run_a_m8_live_20261216T094809Z/README.md) | Run A: M7 odometry + M8 SLAM, 8 walking and 6 turning cycles | complete, exit 0; map saved; restored and verified |
 | [`run_b_m9_attempt1_20261216T100637Z/`](run_b_m9_attempt1_20261216T100637Z/README.md) | Run B, attempt 1: M9 Nav2 | aborted at the driver's argument parsing, no motion; restored and verified |
 | [`run_b_m9_live_20261216T100834Z/`](run_b_m9_live_20261216T100834Z/README.md) | Run B: M8 AMCL + M9 Nav2 on run A's map, two goals 0.25 m apart | complete, exit 0; Nav2 SUCCEEDED on both goals (ground truth 7.6 cm and 9.1 cm from them, tolerance 8 cm); restored and verified |
+| [`merge_validation_20261216T103111Z/`](merge_validation_20261216T103111Z/README.md) | No simulation: fresh disabled build and full suite of the branch after merging `main` (`d94dd34`) | PASS: 2085 colcon tests (0 errors, 0 failures, 0 skipped); direct suites 2, 48 (the 3 known `S2_BAG` skips), 86 and 378 OK; gates `False`; both `--live` refused (exit 3); library fingerprints unchanged |
 
 Each folder's `SHA256SUMS` covers its files. `run/` folders are the output of
 `scripts/m7/collect_evidence.sh`; the gzipped streams are JSON Lines, one record per message,
