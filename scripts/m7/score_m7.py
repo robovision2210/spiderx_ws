@@ -15,7 +15,8 @@ Map (M8): every occupied cell of the saved map, put in the world by the SLAM ali
 the walls and obstacles of spiderx_fortress.sdf (their surfaces). Goals (M9): ground truth at each
 result against the goal, put in the world by the M8 map alignment (--map-alignment) when given.
 
-Usage: score_m7.py RUN_DRIVER_DIR [--map-alignment M8_SCORE.json] [--out score.json]
+Usage: score_m7.py RUN_DRIVER_DIR [--map-alignment M8_SCORE.json] [--map-dir DIR]
+                   [--png map.png] [--out score.json]
 """
 import argparse
 import bisect
@@ -153,7 +154,7 @@ def cycle_boundaries(status_rows):
     return out
 
 
-def per_cycle(gt, est_tracks, aligns, t_a, bounds, tol=0.25):
+def per_cycle(gt, est_tracks, t_a, bounds, tol=0.25):
     rows, t_prev = [], t_a
     for t, fam, d in bounds:
         g0, g1 = gt.near(t_prev, tol), gt.near(t, tol)
@@ -222,6 +223,31 @@ def dist_to_world(x, y):
     return best
 
 
+OCCUPIED, FREE, UNKNOWN = 'occupied', 'free', 'unknown'
+
+
+def cell_kind(v, meta):
+    """A trinary map (map_saver: 0 occupied, 254 free, 205 unknown) by its pixel value;
+    otherwise by the thresholds, as map_server reads it."""
+    neg = int(meta.get('negate', 0))
+    if meta.get('mode', 'trinary') == 'trinary' and not neg and v in (0, 205, 254):
+        return {0: OCCUPIED, 254: FREE, 205: UNKNOWN}[v]
+    p = v / 255.0 if neg else (255 - v) / 255.0
+    if p > float(meta['occupied_thresh']):
+        return OCCUPIED
+    return FREE if p < float(meta['free_thresh']) else UNKNOWN
+
+
+def cell_center(meta, h, row, col):
+    res = float(meta['resolution'])
+    ox, oy, oyaw = (float(v) for v in meta['origin'])
+    mx, my = ox + (col + 0.5) * res, oy + (h - row - 0.5) * res
+    if oyaw:
+        c, s = math.cos(oyaw), math.sin(oyaw)
+        mx, my = ox + c * (mx - ox) - s * (my - oy), oy + s * (mx - ox) + c * (my - oy)
+    return mx, my
+
+
 def map_score(run, align_world_map):
     ypath = os.path.join(run, 'map.yaml')
     if not os.path.exists(ypath):
@@ -236,25 +262,26 @@ def map_score(run, align_world_map):
     occupied, free, unknown, dists = 0, 0, 0, []
     for row in range(h):
         for col in range(w):
-            v = pix[row * w + col]
-            p = v / 255.0 if neg else (255 - v) / 255.0
-            if p > occ_th:
+            kind = cell_kind(pix[row * w + col], meta)
+            if kind == OCCUPIED:
                 occupied += 1
-                mx = ox + (col + 0.5) * res
-                my = oy + (h - row - 0.5) * res
-                if oyaw:
-                    c, s = math.cos(oyaw), math.sin(oyaw)
-                    mx, my = ox + c * (mx - ox) - s * (my - oy), oy + s * (mx - ox) + c * (my - oy)
+                mx, my = cell_center(meta, h, row, col)
                 if align_world_map is not None:
                     wx, wy, _ = compose(align_world_map, (mx, my, 0.0))
                     dists.append(dist_to_world(wx, wy))
-            elif p < free_th:
+            elif kind == FREE:
                 free += 1
             else:
                 unknown += 1
+    # Nav2's map_server reads a pixel by thresholds: occupancy (255 - v) / 255 below free_thresh
+    # is free. The saver's unknown pixel (205) is 0.196: unknown only if free_thresh <= 0.196.
+    unknown_p = 50.0 / 255.0
+    reload = 'free' if (unknown_p < free_th and not neg) else 'unknown'
     out = {'available': True, 'width': w, 'height': h, 'resolution_m': res,
-           'origin': [ox, oy, oyaw], 'cells': {'occupied': occupied, 'free': free,
-                                               'unknown': unknown}}
+           'origin': [ox, oy, oyaw], 'mode': meta.get('mode'),
+           'thresholds': {'occupied': occ_th, 'free': free_th},
+           'map_server_reloads_unknown_as': reload,
+           'cells': {'occupied': occupied, 'free': free, 'unknown': unknown}}
     if dists:
         dists.sort()
         out['occupied_to_world_surface_m'] = {
@@ -265,6 +292,68 @@ def map_score(run, align_world_map):
     return out
 
 
+def write_png(path, w, h, rgb_rows):
+    import struct
+    import zlib
+
+    def chunk(t, d):
+        crc = zlib.crc32(t + d) & 0xffffffff
+        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', crc)
+    raw = b''.join(b'\x00' + bytes(r) for r in rgb_rows)
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n'
+                + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+                + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
+
+
+def render_map(map_dir, out_png, world_from_map=None, gt=None, est=None, goals=(), t_a=None,
+               t_end=None, scale=4):
+    """The saved map (black occupied, white free, grey unknown) with, in the map frame, the
+    ground-truth base_footprint path (blue; needs world_from_map), the estimate (orange), the start
+    (green) and the goals (red)."""
+    meta = read_map_yaml(os.path.join(map_dir, 'map.yaml'))
+    img = meta['image'] if os.path.isabs(meta['image']) else os.path.join(map_dir, meta['image'])
+    w, h, pix = read_pgm(img)
+    res = float(meta['resolution'])
+    ox, oy, _ = (float(v) for v in meta['origin'])
+    col = {OCCUPIED: (0, 0, 0), FREE: (255, 255, 255), UNKNOWN: (205, 205, 205)}
+    W, H = w * scale, h * scale
+    rows = [bytearray(W * 3) for _ in range(H)]
+    for r in range(h):
+        for c in range(w):
+            rgb = bytes(col[cell_kind(pix[r * w + c], meta)]) * scale
+            for k in range(scale):
+                rows[r * scale + k][c * scale * 3:(c + 1) * scale * 3] = rgb
+
+    def dot(mx, my, rgb, size=2):
+        px = int((mx - ox) / res * scale)
+        py = H - 1 - int((my - oy) / res * scale)
+        for dy in range(-size // 2, size - size // 2):
+            for dx in range(-size // 2, size - size // 2):
+                x, y = px + dx, py + dy
+                if 0 <= x < W and 0 <= y < H:
+                    rows[y][x * 3:x * 3 + 3] = bytes(rgb)
+
+    def path(track, to_map, rgb):
+        for t, p in zip(track.t, track.p):
+            if (t_a is None or t >= t_a) and (t_end is None or t <= t_end):
+                q = to_map(p)
+                dot(q[0], q[1], rgb)
+    if gt is not None and world_from_map is not None:
+        inv = inverse(tuple(world_from_map))
+        path(gt, lambda p: compose(inv, p), (31, 119, 180))
+    if est is not None:
+        path(est, lambda p: p, (255, 127, 14))
+        if len(est):
+            s0 = est.near(t_a, tol=0.5) if t_a is not None else est.p[0]
+            if s0 is not None:
+                dot(s0[0], s0[1], (44, 160, 44), size=7)
+    for g in goals:
+        dot(g[0], g[1], (214, 39, 40), size=7)
+    write_png(out_png, W, H, rows)
+    return out_png
+
+
 # ======================================================================= the run
 def event_time(events, kind, index=None):
     for e in events:
@@ -273,7 +362,7 @@ def event_time(events, kind, index=None):
     return None
 
 
-def score(run, map_alignment=None):
+def score(run, map_alignment=None, map_dir=None, png=None):
     events = load_jsonl(os.path.join(run, 'events.jsonl'))
     summary = {}
     if os.path.exists(os.path.join(run, 'summary.json')):
@@ -317,8 +406,13 @@ def score(run, map_alignment=None):
                 v['final_position_error_m'] / motion['path_length_m']
     tracks = {'leg_odometry': leg, 'ekf': ekf}
     bounds = cycle_boundaries(status)
-    out['cycles'] = per_cycle(gt, tracks, None, t_a, bounds)
-    out['map'] = map_score(run, world_map)
+    out['cycles'] = per_cycle(gt, tracks, t_a, bounds)
+    map_dir = map_dir or run
+    out['map'] = map_score(map_dir, world_map)
+    out['map']['dir'] = os.path.abspath(map_dir)
+    if png and out['map'].get('available'):
+        out['map_png'] = render_map(map_dir, png, world_map, gt, map_fp,
+                                    [g for g in summary.get('goals') or []], t_a, t_end)
     goals = summary.get('goals') or []
     if goals:
         res = []
@@ -343,13 +437,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('run')
     ap.add_argument('--map-alignment', help='an M8 score.json: its world_from_map')
+    ap.add_argument('--map-dir', help='the directory of map.yaml (default: the run)')
+    ap.add_argument('--png', help='render the map, the paths and the goals to this PNG')
     ap.add_argument('--out')
     args = ap.parse_args(argv)
     align = None
     if args.map_alignment:
         with open(args.map_alignment) as f:
             align = json.load(f)['world_from_map']
-    out = score(args.run, align)
+    out = score(args.run, align, args.map_dir, args.png)
     text = json.dumps(out, indent=1, sort_keys=True)
     if args.out:
         with open(args.out, 'w') as f:
