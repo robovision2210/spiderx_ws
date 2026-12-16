@@ -65,8 +65,13 @@ def generate_launch_description():
         Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
              name='lifecycle_manager_navigation', output='screen',
              parameters=[sim, {'autostart': True, 'node_names': NAVIGATION}]),
+        # wall clock (the locomotion lease is wall time). RPP rotates in place itself once the
+        # carrot is more than rotate_to_heading_min_angle (0.35 rad) off; below that its curvature
+        # (2 sin(a) / d) reaches 8.6 1/m at the 0.08 m goal tolerance, so any arc it sends is
+        # walked straight rather than turned in place
         Node(package='spiderx_controller', executable='m7_nav_cmd_adapter',
-             name='spiderx_nav_cmd_adapter', output='screen'),
+             name='spiderx_nav_cmd_adapter', output='screen',
+             parameters=[{'max_walk_curvature': 20.0}]),
     ]
     return LaunchDescription([
         DeclareLaunchArgument('map', description='absolute path of the M8 map (.yaml)'),

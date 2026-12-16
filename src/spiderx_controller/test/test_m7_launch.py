@@ -173,7 +173,8 @@ def test_m9_needs_a_map_and_starts_localization_navigation_and_the_adapter():
     _, values = _params(nodes[('nav2_map_server', 'map_server')])
     assert values['yaml_filename'] == "LaunchConfig('map')"
     adapter = nodes[('spiderx_controller', 'm7_nav_cmd_adapter')]
-    assert _params(adapter) == ([], {}) and _remaps(adapter) == []   # wall clock, defaults
+    # wall clock (no use_sim_time); RPP rotates in place itself, so its arcs are walked
+    assert _params(adapter) == ([], {'max_walk_curvature': 20.0}) and _remaps(adapter) == []
 
 
 def test_every_navigation_consumer_uses_base_footprint_and_amcl_starts_at_its_pose():
@@ -214,6 +215,11 @@ def test_nav2_speeds_stay_within_the_locomotion_levels():
     assert min(WALK) < rpp['min_approach_linear_velocity'] < max(WALK)
     assert min(TURN) < rpp['rotate_to_heading_angular_vel'] <= max(TURN)
     assert rpp['allow_reversing'] is False and rpp['use_rotate_to_heading'] is True
+    # the in-place rotation is not ramped from the measured yaw rate (a level chosen at random)
+    assert rpp['max_angular_accel'] * (1.0 / p['controller_frequency']) >= max(TURN)
+    # an arc below the rotation angle, down to the goal tolerance, stays a walk in the adapter
+    tol = p['general_goal_checker']['xy_goal_tolerance']
+    assert 2.0 * math.sin(rpp['rotate_to_heading_min_angle']) / tol < 20.0
     # a level change waits for a cycle boundary (about 20-26 s): progress is judged slowly
     assert p['progress_checker']['movement_time_allowance'] >= 120.0
 

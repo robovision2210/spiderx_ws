@@ -39,7 +39,7 @@ controller_server:
       min_lookahead_dist: 0.15
       max_lookahead_dist: 0.4
       lookahead_time: 1.5
-      rotate_to_heading_angular_vel: 0.0128     # the fastest turning level (with lead-in)
+      rotate_to_heading_angular_vel: 0.012876   # >= the fastest turning level: the node keeps it
       transform_tolerance: 1.0
       use_velocity_scaled_lookahead_dist: false
       min_approach_linear_velocity: 0.0011      # above the slowest walking level
@@ -53,7 +53,8 @@ controller_server:
       use_rotate_to_heading: true
       allow_reversing: false
       rotate_to_heading_min_angle: 0.35
-      max_angular_accel: 0.05
+      max_angular_accel: 1.0                    # no ramp: RPP ramps from the measured yaw rate,
+                                                # which would pick a turning level at random
       max_robot_pose_search_dist: 5.0
       use_interpolation: true
 
