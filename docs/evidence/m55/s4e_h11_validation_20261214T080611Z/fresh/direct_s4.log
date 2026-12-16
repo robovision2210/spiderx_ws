@@ -1,0 +1,547 @@
+test_scope_constants (test_s4a_driver_live.Constants.test_scope_constants) ... /home/user/spiderx_ws/scripts/s4/test_s4a_driver_live.py:440: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/spiderx_ws/scripts/s4/s4a_driver.py' mode='r' encoding='utf-8'>
+  src = open(os.path.join(HERE, 's4a_driver.py')).read().split('def script', 1)[1]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_cycle_ending_without_a_fresh_sample_is_judged_before_the_next_key (test_s4a_driver_live.Live.test_a_cycle_ending_without_a_fresh_sample_is_judged_before_the_next_key) ... ok
+test_a_failed_estop_write_is_recorded_and_falls_back_to_the_service (test_s4a_driver_live.Live.test_a_failed_estop_write_is_recorded_and_falls_back_to_the_service) ... ok
+test_a_level_other_than_0_stops (test_s4a_driver_live.Live.test_a_level_other_than_0_stops) ... ok
+test_a_slow_write_is_bracketed_by_its_timestamps (test_s4a_driver_live.Live.test_a_slow_write_is_bracketed_by_its_timestamps) ... ok
+test_excessive_forward_return_stops (test_s4a_driver_live.Live.test_excessive_forward_return_stops) ... ok
+test_excessive_reverse_progress_stops (test_s4a_driver_live.Live.test_excessive_reverse_progress_stops) ... /home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2j47cp69/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4h37sux0/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpf9d6fe5u/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3br4vavu/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_forward_return_in_the_wrong_direction_stops (test_s4a_driver_live.Live.test_forward_return_in_the_wrong_direction_stops) ... ok
+test_interruption_timeout_fallback_and_driver_error (test_s4a_driver_live.Live.test_interruption_timeout_fallback_and_driver_error) ... ok
+test_key_writes_record_before_after_and_result (test_s4a_driver_live.Live.test_key_writes_record_before_after_and_result) ... ok
+test_lateral_and_yaw_drift_stop (test_s4a_driver_live.Live.test_lateral_and_yaw_drift_stop) ... ok
+test_no_fresh_sample_after_a_cycle_stops_before_the_next (test_s4a_driver_live.Live.test_no_fresh_sample_after_a_cycle_stops_before_the_next) ... ok
+test_return_need_not_land_on_the_arm_pose (test_s4a_driver_live.Live.test_return_need_not_land_on_the_arm_pose) ... ok
+test_reverse_cycle_in_the_wrong_direction_stops (test_s4a_driver_live.Live.test_reverse_cycle_in_the_wrong_direction_stops) ... ok
+test_reverse_then_forward_return_19_goals_one_cancel (test_s4a_driver_live.Live.test_reverse_then_forward_return_19_goals_one_cancel) ... ok
+test_tilt_fall_travel_joint_and_freshness_protections (test_s4a_driver_live.Live.test_tilt_fall_travel_joint_and_freshness_protections) ... /opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpz_hpypb6/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp82frrdt_/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2htlxry3/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp6eyzl8rd/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpah6nky4g/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphpd550bx/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpstsyez7o/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptt_eiy7l/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmppcajvnk_/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmf9b7aww/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbv55rnv8/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_yaw_across_pi_is_wrapped (test_s4a_driver_live.Live.test_yaw_across_pi_is_wrapped) ... ok
+test_live_stops_on_the_same_wrong_signed_creep (test_s4a_driver_live.LiveCreep.test_live_stops_on_the_same_wrong_signed_creep) ... ok
+test_completes_with_wrong_signed_creep_and_records_it (test_s4a_driver_live.Shadow.test_completes_with_wrong_signed_creep_and_records_it) ... ok
+test_large_progress_still_stops_in_shadow (test_s4a_driver_live.Shadow.test_large_progress_still_stops_in_shadow) ... ok
+test_missing_or_conflicting_mode_is_refused_before_arm (test_s4a_driver_live.Shadow.test_missing_or_conflicting_mode_is_refused_before_arm) ... ok
+test_mode_change_during_the_run_stops_the_script (test_s4a_driver_live.Shadow.test_mode_change_during_the_run_stops_the_script) ... ok
+test_shadow_refuses_a_dispatching_node_before_arm (test_s4a_driver_live.ShadowAgainstDispatch.test_shadow_refuses_a_dispatching_node_before_arm) ... ok
+test_scope_constants_and_unchanged_limits (test_s4b_driver_live.Constants.test_scope_constants_and_unchanged_limits) ... /home/user/spiderx_ws/scripts/s4/test_s4b_driver_live.py:490: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/spiderx_ws/scripts/s4/s4b_driver.py' mode='r' encoding='utf-8'>
+  src = open(os.path.join(HERE, 's4b_driver.py')).read().split('class S4bDriver', 1)[1]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_delayed_cycle_check_still_precedes_the_lease_key (test_s4b_driver_live.Live.test_a_delayed_cycle_check_still_precedes_the_lease_key) ... ok
+test_a_goal_different_from_the_plan_stops (test_s4b_driver_live.Live.test_a_goal_different_from_the_plan_stops) ... ok
+test_a_level_other_than_0_stops (test_s4b_driver_live.Live.test_a_level_other_than_0_stops) ... ok
+test_an_extra_goal_from_a_late_release_is_never_hidden (test_s4b_driver_live.Live.test_an_extra_goal_from_a_late_release_is_never_hidden) ... ok
+test_dispatch_or_rearm_after_lease_loss_stops_without_a_key (test_s4b_driver_live.Live.test_dispatch_or_rearm_after_lease_loss_stops_without_a_key) ... /opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbv55rnv8/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4fb9iesq/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmppi0m_i20/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4jvi3_eo/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9noysow_/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpj3vmwh3_/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbj1ejvjf/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmprjci_kqm/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1149wl_2/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpqwsigjb4/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp81d4kx1u/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/json/decoder.py:353: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpn1pr2rxf/driver.jsonl' mode='w' encoding='utf-8'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_duplicate_statuses_change_nothing (test_s4b_driver_live.Live.test_duplicate_statuses_change_nothing) ... ok
+test_home_is_forward_from_boundary_5_and_checked_before_the_lease_key (test_s4b_driver_live.Live.test_home_is_forward_from_boundary_5_and_checked_before_the_lease_key) ... ok
+test_interruption_timeout_kill_failure_and_driver_error (test_s4b_driver_live.Live.test_interruption_timeout_kill_failure_and_driver_error) ... ok
+test_key_writes_are_bracketed_and_none_follows_the_kill (test_s4b_driver_live.Live.test_key_writes_are_bracketed_and_none_follows_the_kill) ... /home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp6g9xdnzr/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp79sa4tdk/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp6c9s_i6u/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpv0jakmyj/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_lease_loss_disarms_after_the_phase_and_nothing_follows (test_s4b_driver_live.Live.test_lease_loss_disarms_after_the_phase_and_nothing_follows) ... ok
+test_no_fresh_sample_after_the_cycle_stops_before_the_lease_exercise (test_s4b_driver_live.Live.test_no_fresh_sample_after_the_cycle_stops_before_the_lease_exercise) ... ok
+test_normal_script_exact_sequence_budget_and_states (test_s4b_driver_live.Live.test_normal_script_exact_sequence_budget_and_states) ... ok
+test_release_is_a_key_release_not_an_explicit_stop (test_s4b_driver_live.Live.test_release_is_a_key_release_not_an_explicit_stop) ... ok
+test_reversal_takes_effect_at_the_next_phase_boundary (test_s4b_driver_live.Live.test_reversal_takes_effect_at_the_next_phase_boundary) ... ok
+test_tilt_fall_travel_joint_and_joint_state_protections (test_s4b_driver_live.Live.test_tilt_fall_travel_joint_and_joint_state_protections) ... ok
+test_wrong_direction_and_excessive_progress_stop (test_s4b_driver_live.Live.test_wrong_direction_and_excessive_progress_stop) ... ok
+test_completes_with_stationary_creep_and_records_it (test_s4b_driver_live.Shadow.test_completes_with_stationary_creep_and_records_it) ... ok
+test_large_progress_still_stops_in_shadow (test_s4b_driver_live.Shadow.test_large_progress_still_stops_in_shadow) ... ok
+test_missing_or_conflicting_mode_is_refused_before_arm (test_s4b_driver_live.Shadow.test_missing_or_conflicting_mode_is_refused_before_arm) ... /opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpv0jakmyj/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2sj5f1nu/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3wet13c4/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpjtzj4gf5/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbss4n7db/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_q8lxwy1/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpawgrcn18/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpg6zqcivw/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk0nm3sv6/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/mm/root/envs/humble/lib/python3.11/site-packages/yaml/scanner.py:286: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplxsylqe8/driver.jsonl' mode='w' encoding='utf-8'>
+  for level in list(self.possible_simple_keys):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_mode_change_during_the_run_stops_the_script (test_s4b_driver_live.Shadow.test_mode_change_during_the_run_stops_the_script) ... ok
+test_shadow_refuses_a_dispatching_node_before_arm (test_s4b_driver_live.ShadowAgainstDispatch.test_shadow_refuses_a_dispatching_node_before_arm) ... ok
+test_levels_plan_and_budget (test_s4c_driver_live.Constants.test_levels_plan_and_budget) ... ok
+test_the_cli_refuses_level_0_3_or_none_before_any_ros_call (test_s4c_driver_live.Constants.test_the_cli_refuses_level_0_3_or_none_before_any_ros_call) ... ok
+test_the_selection_and_close_match_the_teleop_and_the_config (test_s4c_driver_live.Constants.test_the_selection_and_close_match_the_teleop_and_the_config) ... ok
+test_a_confirmation_split_across_output_chunks (test_s4c_driver_live.Live.test_a_confirmation_split_across_output_chunks) ... ok
+test_a_delayed_cycle_check_is_waited_for_before_the_next_key (test_s4c_driver_live.Live.test_a_delayed_cycle_check_is_waited_for_before_the_next_key) ... /home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpst7vq2g6/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp02rcv6yf/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4_b0fhsm/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/spiderx_ws/src/spiderx_controller/spiderx_controller/m55_locomotion.py:314: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpiy_55prp/driver.jsonl' mode='w' encoding='utf-8'>
+  'points': [[t, list(q), list(v)] for t, q, v in points]}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_wrong_level_is_stopped_at_the_first_status (test_s4c_driver_live.Live.test_a_wrong_level_is_stopped_at_the_first_status) ... ok
+test_band_edges_of_the_live_stops (test_s4c_driver_live.Live.test_band_edges_of_the_live_stops) ... ok
+test_close_needs_ready_after_both_cycle_checks (test_s4c_driver_live.Live.test_close_needs_ready_after_both_cycle_checks) ... ok
+test_complete_script_18_goals_zero_cancels_both_levels (test_s4c_driver_live.Live.test_complete_script_18_goals_zero_cancels_both_levels) ... ok
+test_confirmation_received_before_or_after_the_write_returned (test_s4c_driver_live.Live.test_confirmation_received_before_or_after_the_write_returned) ... ok
+test_duplicate_publications_do_not_change_the_script (test_s4c_driver_live.Live.test_duplicate_publications_do_not_change_the_script) ... ok
+test_faulted_interruption_timeout_fallback_and_driver_error (test_s4c_driver_live.Live.test_faulted_interruption_timeout_fallback_and_driver_error) ... ok
+test_goal_beyond_or_off_the_plan_stops (test_s4c_driver_live.Live.test_goal_beyond_or_off_the_plan_stops) ... ok
+test_lateral_and_yaw_drift_stop_unchanged (test_s4c_driver_live.Live.test_lateral_and_yaw_drift_stop_unchanged) ... ok
+test_level_keys_are_refused_unless_disarmed_before_arm (test_s4c_driver_live.Live.test_level_keys_are_refused_unless_disarmed_before_arm) ... ok
+test_no_fresh_sample_after_a_cycle_stops_before_the_next_key (test_s4c_driver_live.Live.test_no_fresh_sample_after_a_cycle_stops_before_the_next_key) ... ok
+test_no_motion_after_the_close (test_s4c_driver_live.Live.test_no_motion_after_the_close) ... ok
+test_selection_is_confirmed_by_the_teleop_before_arm (test_s4c_driver_live.Live.test_selection_is_confirmed_by_the_teleop_before_arm) ... ok
+test_stale_duplicate_or_wrong_confirmations_stop_before_arm (test_s4c_driver_live.Live.test_stale_duplicate_or_wrong_confirmations_stop_before_arm) ... ok
+test_tilt_fall_travel_and_joint_protections_unchanged (test_s4c_driver_live.Live.test_tilt_fall_travel_and_joint_protections_unchanged) ... ok
+test_two_presses_have_distinct_ordered_confirmations (test_s4c_driver_live.Live.test_two_presses_have_distinct_ordered_confirmations) ... ok
+test_wrong_node_levels_or_strides_are_refused_before_any_key (test_s4c_driver_live.Live.test_wrong_node_levels_or_strides_are_refused_before_any_key) ... ok
+test_complete_stationary_shadow_script_both_levels (test_s4c_driver_live.Shadow.test_complete_stationary_shadow_script_both_levels) ... ok
+test_mode_mismatch_or_change_stops_before_the_next_key (test_s4c_driver_live.Shadow.test_mode_mismatch_or_change_stops_before_the_next_key) ... ok
+test_progress_beyond_the_outer_bound_still_stops_in_shadow (test_s4c_driver_live.Shadow.test_progress_beyond_the_outer_bound_still_stops_in_shadow) ... ok
+test_shadow_refuses_a_dispatching_node_before_any_key (test_s4c_driver_live.ShadowAgainstDispatch.test_shadow_refuses_a_dispatching_node_before_any_key) ... ok
+test_complete_script_at_the_frozen_durations_across_the_rtf_range (test_s4d_driver_live.ActualDurations.test_complete_script_at_the_frozen_durations_across_the_rtf_range) ... ok
+test_late_actions_at_the_frozen_durations_produce_an_off_plan_goal_and_stop (test_s4d_driver_live.ActualDurations.test_late_actions_at_the_frozen_durations_produce_an_off_plan_goal_and_stop) ... ok
+test_missing_and_duplicate_evidence_at_the_frozen_durations (test_s4d_driver_live.ActualDurations.test_missing_and_duplicate_evidence_at_the_frozen_durations) ... ok
+test_the_plan_goals_carry_the_frozen_durations (test_s4d_driver_live.ActualDurations.test_the_plan_goals_carry_the_frozen_durations) ... ok
+test_s4d_limits_and_plan_as_decided (test_s4d_driver_live.Constants.test_s4d_limits_and_plan_as_decided) ... ok
+test_a_close_never_read_or_read_too_late_stops_through_the_estop_service (test_s4d_driver_live.Live.test_a_close_never_read_or_read_too_late_stops_through_the_estop_service) ... ok
+test_a_lease_kept_fresh_to_the_phase_end_disarms_with_reason_disarm (test_s4d_driver_live.Live.test_a_lease_kept_fresh_to_the_phase_end_disarms_with_reason_disarm) ... ok
+test_a_moving_intent_at_another_level_stops (test_s4d_driver_live.Live.test_a_moving_intent_at_another_level_stops) ... ok
+test_a_real_mid_cycle_adoption_stops (test_s4d_driver_live.Live.test_a_real_mid_cycle_adoption_stops) ... ok
+test_a_release_that_does_not_stop_the_node_exceeds_the_step_budget (test_s4d_driver_live.Live.test_a_release_that_does_not_stop_the_node_exceeds_the_step_budget) ... ok
+test_a_stalled_clock_is_not_fresh (test_s4d_driver_live.Live.test_a_stalled_clock_is_not_fresh) ... ok
+test_an_unconfirmed_or_wrong_speed_change_stops_before_the_boundary (test_s4d_driver_live.Live.test_an_unconfirmed_or_wrong_speed_change_stops_before_the_boundary) ... ok
+test_both_close_request_orders_and_the_intent_stop_order (test_s4d_driver_live.Live.test_both_close_request_orders_and_the_intent_stop_order) ... ok
+test_complete_script_111_goals_zero_cancels_across_the_rtf_range (test_s4d_driver_live.Live.test_complete_script_111_goals_zero_cancels_across_the_rtf_range) ... ok
+test_cumulative_drift_spread_over_the_out_and_back_stops_in_r (test_s4d_driver_live.Live.test_cumulative_drift_spread_over_the_out_and_back_stops_in_r) ... ok
+test_duplicate_publications_do_not_change_the_script (test_s4d_driver_live.Live.test_duplicate_publications_do_not_change_the_script) ... ok
+test_extra_wrong_level_and_wrong_direction_goals_stop (test_s4d_driver_live.Live.test_extra_wrong_level_and_wrong_direction_goals_stop) ... ok
+test_late_space_release_reversal_and_close_stop (test_s4d_driver_live.Live.test_late_space_release_reversal_and_close_stop) ... ok
+test_level_adopted_early_or_not_at_all_stops (test_s4d_driver_live.Live.test_level_adopted_early_or_not_at_all_stops) ... ok
+test_per_cycle_and_cumulative_drift_stops_are_inclusive (test_s4d_driver_live.Live.test_per_cycle_and_cumulative_drift_stops_are_inclusive) ... ok
+test_per_cycle_band_edges_are_inclusive (test_s4d_driver_live.Live.test_per_cycle_band_edges_are_inclusive) ... ok
+test_probe_failures_stop (test_s4d_driver_live.Live.test_probe_failures_stop) ... ok
+test_split_delayed_and_bracketed_confirmations_complete (test_s4d_driver_live.Live.test_split_delayed_and_bracketed_confirmations_complete) ... ok
+test_stale_duplicate_or_missing_confirmations_stop (test_s4d_driver_live.Live.test_stale_duplicate_or_missing_confirmations_stop) ... ok
+test_stale_samples_delay_a_check_and_a_cycle_without_one_stops (test_s4d_driver_live.Live.test_stale_samples_delay_a_check_and_a_cycle_without_one_stops) ... ok
+test_the_90_minute_script_cap (test_s4d_driver_live.Live.test_the_90_minute_script_cap) ... ok
+test_the_first_level_key_is_refused_unless_disarmed_before_arm (test_s4d_driver_live.Live.test_the_first_level_key_is_refused_unless_disarmed_before_arm) ... ok
+test_the_main_close_must_exit_cleanly_before_the_probe (test_s4d_driver_live.Live.test_the_main_close_must_exit_cleanly_before_the_probe) ... ok
+test_the_s4d_travel_cap_is_0_40_m_from_the_arm_pose (test_s4d_driver_live.Live.test_the_s4d_travel_cap_is_0_40_m_from_the_arm_pose) ... ok
+test_tilt_fall_and_joint_protections_unchanged (test_s4d_driver_live.Live.test_tilt_fall_and_joint_protections_unchanged) ... ok
+test_a_status_that_is_not_shadow_stops_the_rehearsal (test_s4d_driver_live.Shadow.test_a_status_that_is_not_shadow_stops_the_rehearsal) ... ok
+test_shadow_rehearsal_runs_the_whole_script_with_nothing_dispatched (test_s4d_driver_live.Shadow.test_shadow_rehearsal_runs_the_whole_script_with_nothing_dispatched) ... ok
+test_gate_refusal_is_exact_per_mode (test_s4d_e_driver.Gates.test_gate_refusal_is_exact_per_mode) ... ok
+test_a_cancel_acknowledged_late_is_not_hidden (test_s4d_e_driver.Live.test_a_cancel_acknowledged_late_is_not_hidden) ... ok
+test_a_goal_other_than_level_2_0_to_1_stops (test_s4d_e_driver.Live.test_a_goal_other_than_level_2_0_to_1_stops) ... ok
+test_a_mode_change_stops (test_s4d_e_driver.Live.test_a_mode_change_stops) ... ok
+test_a_second_feedback_goal_id_stops (test_s4d_e_driver.Live.test_a_second_feedback_goal_id_stops) ... ok
+test_an_unplanned_fault_before_x_stops (test_s4d_e_driver.Live.test_an_unplanned_fault_before_x_stops) ... ok
+test_complete_one_goal_one_cancel_across_rtfs (test_s4d_e_driver.Live.test_complete_one_goal_one_cancel_across_rtfs) ... ok
+test_feedback_after_the_deadline_stops_before_goal_1_ends (test_s4d_e_driver.Live.test_feedback_after_the_deadline_stops_before_goal_1_ends) ... ok
+test_interruption_sends_x_and_exits_4 (test_s4d_e_driver.Live.test_interruption_sends_x_and_exits_4) ... ok
+test_leaving_faulted_after_the_estop_stops (test_s4d_e_driver.Live.test_leaving_faulted_after_the_estop_stops) ... ok
+test_level_2_selected_while_disarmed_before_arm (test_s4d_e_driver.Live.test_level_2_selected_while_disarmed_before_arm) ... ok
+test_no_feedback_stops_with_x_and_never_sends_a_second_goal (test_s4d_e_driver.Live.test_no_feedback_stops_with_x_and_never_sends_a_second_goal) ... ok
+test_teleop_exit_1_after_q_stops (test_s4d_e_driver.Live.test_teleop_exit_1_after_q_stops) ... ok
+test_the_script_wall_cap_stops (test_s4d_e_driver.Live.test_the_script_wall_cap_stops) ... ok
+test_travel_beyond_0_15_m_stops (test_s4d_e_driver.Live.test_travel_beyond_0_15_m_stops) ... ok
+test_a_dispatch_status_in_shadow_stops (test_s4d_e_driver.Shadow.test_a_dispatch_status_in_shadow_stops) ... ok
+test_feedback_in_shadow_stops (test_s4d_e_driver.Shadow.test_feedback_in_shadow_stops) ... ok
+test_shadow_complete_one_recorded_goal_its_modeled_cancel_nothing_sent (test_s4d_e_driver.Shadow.test_shadow_complete_one_recorded_goal_its_modeled_cancel_nothing_sent) ... ok
+test_live_flow_restores_with_the_recorded_branch (test_s4e_harness_template.Flows.test_live_flow_restores_with_the_recorded_branch) ... ok
+test_shadow_flow_records_the_run_installation_gates_after_the_restore (test_s4e_harness_template.Flows.test_shadow_flow_records_the_run_installation_gates_after_the_restore) ... ok
+test_shadow_nominal_flow_and_verify_only_restore (test_s4e_harness_template.Flows.test_shadow_nominal_flow_and_verify_only_restore) ... ok
+test_a_dirty_worktree (test_s4e_harness_template.Refusals.test_a_dirty_worktree) ... ok
+test_gates_from_another_installation (test_s4e_harness_template.Refusals.test_gates_from_another_installation) ... ok
+test_live_ref_refusals (test_s4e_harness_template.Refusals.test_live_ref_refusals) ... ok
+test_live_with_gates_false (test_s4e_harness_template.Refusals.test_live_with_gates_false) ... ok
+test_shadow_not_at_the_baseline (test_s4e_harness_template.Refusals.test_shadow_not_at_the_baseline) ... ok
+test_the_old_installation_in_the_environment (test_s4e_harness_template.Refusals.test_the_old_installation_in_the_environment) ... ok
+test_the_run_installation_missing (test_s4e_harness_template.Refusals.test_the_run_installation_missing) ... ok
+test_too_little_disk (test_s4e_harness_template.Refusals.test_too_little_disk) ... ok
+test_too_little_watchdog_time (test_s4e_harness_template.Refusals.test_too_little_watchdog_time) ... ok
+test_watchdog_not_running (test_s4e_harness_template.Refusals.test_watchdog_not_running) ... ok
+test_wrong_gates_for_the_mode (test_s4e_harness_template.Refusals.test_wrong_gates_for_the_mode) ... ok
+test_wrong_mode (test_s4e_harness_template.Refusals.test_wrong_mode) ... ok
+test_a_failed_gates_check_fails_the_restore_and_a_later_call_repeats_both (test_s4e_harness_template.RestoreGates.test_a_failed_gates_check_fails_the_restore_and_a_later_call_repeats_both) ... ok
+test_no_run_installation_no_gates (test_s4e_harness_template.RestoreGates.test_no_run_installation_no_gates) ... ok
+test_not_recorded_after_a_failed_restore (test_s4e_harness_template.RestoreGates.test_not_recorded_after_a_failed_restore) ... ok
+test_recorded_after_a_successful_restore_then_idempotent (test_s4e_harness_template.RestoreGates.test_recorded_after_a_successful_restore_then_idempotent) ... ok
+test_the_default_command_writes_where_the_scorer_reads (test_s4e_harness_template.RestoreGates.test_the_default_command_writes_where_the_scorer_reads) ... ok
+test_a_true_gate_fails (test_s4e_harness_template.RunInstallGatesScript.test_a_true_gate_fails) ... ok
+test_all_false_passes_in_the_scorers_format (test_s4e_harness_template.RunInstallGatesScript.test_all_false_passes_in_the_scorers_format) ... ok
+test_gate_modules_from_another_installation_fail (test_s4e_harness_template.RunInstallGatesScript.test_gate_modules_from_another_installation_fail) ... ok
+test_inputs_that_cannot_be_sourced_exit_2 (test_s4e_harness_template.RunInstallGatesScript.test_inputs_that_cannot_be_sourced_exit_2) ... ok
+test_the_callers_environment_does_not_leak_in (test_s4e_harness_template.RunInstallGatesScript.test_the_callers_environment_does_not_leak_in) ... ok
+test_an_interruption_before_any_pid_file_still_restores (test_s4e_harness_template.Safety.test_an_interruption_before_any_pid_file_still_restores) ... ok
+test_an_interruption_stops_owned_processes_only_and_restores (test_s4e_harness_template.Safety.test_an_interruption_stops_owned_processes_only_and_restores) ... ok
+test_the_watchdog_cleans_up_and_restores (test_s4e_harness_template.Safety.test_the_watchdog_cleans_up_and_restores) ... ok
+test_mode_is_required_and_limited (test_s4e_observer.Cli.test_mode_is_required_and_limited) ... ok
+test_refused_without_a_terminal_and_never_overwrites (test_s4e_observer.Cli.test_refused_without_a_terminal_and_never_overwrites) ... ok
+test_gate_refusal_is_exact_per_mode (test_s4e_observer.Gates.test_gate_refusal_is_exact_per_mode) ... ok
+test_a_tracking_finding_is_recorded_not_a_stop (test_s4e_observer.MonitorTests.test_a_tracking_finding_is_recorded_not_a_stop) ... ok
+test_faulted_after_the_persons_estop_is_planned (test_s4e_observer.MonitorTests.test_faulted_after_the_persons_estop_is_planned) ... ok
+test_nominal_statuses_pass_and_set_the_arm_reference (test_s4e_observer.MonitorTests.test_nominal_statuses_pass_and_set_the_arm_reference) ... ok
+test_rejections_unplanned_fault_level_goal_budget_and_tracking_stop (test_s4e_observer.MonitorTests.test_rejections_unplanned_fault_level_goal_budget_and_tracking_stop) ... ok
+test_status_cadence_and_session_cap (test_s4e_observer.MonitorTests.test_status_cadence_and_session_cap) ... ok
+test_the_hold_message_after_10_s_of_sim_in_faulted (test_s4e_observer.MonitorTests.test_the_hold_message_after_10_s_of_sim_in_faulted) ... ok
+test_the_joint_limit_stop (test_s4e_observer.MonitorTests.test_the_joint_limit_stop) ... ok
+test_tilt_and_fall_need_two_fresh_samples (test_s4e_observer.MonitorTests.test_tilt_and_fall_need_two_fresh_samples) ... ok
+test_travel_and_cumulative_drift_stop (test_s4e_observer.MonitorTests.test_travel_and_cumulative_drift_stop) ... ok
+test_wrong_mode_stops_both_ways (test_s4e_observer.MonitorTests.test_wrong_mode_stops_both_ways) ... ok
+test_constants_match_the_teleop_and_the_contract (test_s4e_observer.NeverSendsAKey.test_constants_match_the_teleop_and_the_contract) ... ok
+test_its_only_write_to_the_teleop_relays_the_operator_bytes (test_s4e_observer.NeverSendsAKey.test_its_only_write_to_the_teleop_relays_the_operator_bytes) ... ok
+test_no_publisher_action_client_cmd_vel_or_injection (test_s4e_observer.NeverSendsAKey.test_no_publisher_action_client_cmd_vel_or_injection) ... ok
+test_the_cli_has_no_key_or_teleop_option (test_s4e_observer.NeverSendsAKey.test_the_cli_has_no_key_or_teleop_option) ... ok
+test_bytes_are_relayed_unchanged_in_order_with_times (test_s4e_observer.RelayTests.test_bytes_are_relayed_unchanged_in_order_with_times) ... ok
+test_closed_input_relays_nothing (test_s4e_observer.RelayTests.test_closed_input_relays_nothing) ... ok
+test_ctrl_c_and_ctrl_d_are_quits_too (test_s4e_observer.RelayTests.test_ctrl_c_and_ctrl_d_are_quits_too) ... ok
+test_nothing_after_a_quit_is_relayed (test_s4e_observer.RelayTests.test_nothing_after_a_quit_is_relayed) ... ok
+test_teleop_output_reaches_the_screen_and_the_record (test_s4e_observer.RelayTests.test_teleop_output_reaches_the_screen_and_the_record) ... ok
+test_the_operator_terminal_closing_is_noticed (test_s4e_observer.RelayTests.test_the_operator_terminal_closing_is_noticed) ... ok
+test_a_complete_session_relays_exactly_and_ends_on_q (test_s4e_observer.Sessions.test_a_complete_session_relays_exactly_and_ends_on_q) ... ok
+test_a_stop_condition_closes_input_calls_estop_and_ends_the_teleop (test_s4e_observer.Sessions.test_a_stop_condition_closes_input_calls_estop_and_ends_the_teleop) ... ok
+test_a_teleop_crash_is_a_stop_condition (test_s4e_observer.Sessions.test_a_teleop_crash_is_a_stop_condition) ... ok
+test_a_teleop_ignoring_sigterm_is_killed (test_s4e_observer.Sessions.test_a_teleop_ignoring_sigterm_is_killed) ... ok
+test_a_wrong_mode_status_is_a_stop_condition (test_s4e_observer.Sessions.test_a_wrong_mode_status_is_a_stop_condition) ... ok
+test_bytes_after_q_in_the_same_chunk_are_not_relayed (test_s4e_observer.Sessions.test_bytes_after_q_in_the_same_chunk_are_not_relayed) ... ok
+test_the_operator_terminal_closing_is_a_stop_condition (test_s4e_observer.Sessions.test_the_operator_terminal_closing_is_a_stop_condition) ... ok
+test_the_teleop_not_exiting_after_q_is_a_stop_condition (test_s4e_observer.Sessions.test_the_teleop_not_exiting_after_q_is_a_stop_condition) ... ok
+test_a_different_key_or_a_gap_beyond_the_window_starts_a_new_run (test_s4e_terminal_preflight.Analysis.test_a_different_key_or_a_gap_beyond_the_window_starts_a_new_run) ... ok
+test_a_first_repeat_at_or_above_the_hold_window_fails (test_s4e_terminal_preflight.Analysis.test_a_first_repeat_at_or_above_the_hold_window_fails) ... ok
+test_a_first_repeat_slower_than_the_repeat_window_is_caught (test_s4e_terminal_preflight.Analysis.test_a_first_repeat_slower_than_the_repeat_window_is_caught) ... ok
+test_a_good_hold_passes_with_its_delay_rate_and_largest_gap (test_s4e_terminal_preflight.Analysis.test_a_good_hold_passes_with_its_delay_rate_and_largest_gap) ... ok
+test_a_reverse_key_counts_for_gaps_but_not_as_the_forward_hold (test_s4e_terminal_preflight.Analysis.test_a_reverse_key_counts_for_gaps_but_not_as_the_forward_hold) ... ok
+test_a_short_hold_is_unmeasured_never_pass (test_s4e_terminal_preflight.Analysis.test_a_short_hold_is_unmeasured_never_pass) ... ok
+test_a_stall_inside_a_hold_fails (test_s4e_terminal_preflight.Analysis.test_a_stall_inside_a_hold_fails) ... ok
+test_key_names (test_s4e_terminal_preflight.Analysis.test_key_names) ... ok
+test_no_more_characters_is_stated_as_not_a_key_up (test_s4e_terminal_preflight.Analysis.test_no_more_characters_is_stated_as_not_a_key_up) ... ok
+test_refusal_reasons (test_s4e_terminal_preflight.Analysis.test_refusal_reasons) ... ok
+test_release_then_a_tap_is_normal (test_s4e_terminal_preflight.Analysis.test_release_then_a_tap_is_normal) ... ok
+test_slow_non_motion_keys_do_not_fail (test_s4e_terminal_preflight.Analysis.test_slow_non_motion_keys_do_not_fail) ... ok
+test_xset_parsing (test_s4e_terminal_preflight.Analysis.test_xset_parsing) ... ok
+test_an_existing_record_is_never_overwritten (test_s4e_terminal_preflight.Refusals.test_an_existing_record_is_never_overwritten) ... ok
+test_the_human_check_refuses_without_a_terminal_and_writes_nothing (test_s4e_terminal_preflight.Refusals.test_the_human_check_refuses_without_a_terminal_and_writes_nothing) ... ok
+test_an_internal_error_restores_the_terminal_and_keeps_the_record (test_s4e_terminal_preflight.ScriptedPty.test_an_internal_error_restores_the_terminal_and_keeps_the_record) ... ok
+test_ctrl_c_interrupts_and_restores (test_s4e_terminal_preflight.ScriptedPty.test_ctrl_c_interrupts_and_restores) ... ok
+test_idle_is_reported_and_is_not_a_key_up (test_s4e_terminal_preflight.ScriptedPty.test_idle_is_reported_and_is_not_a_key_up) ... ok
+test_normal_hold_release_tap_and_ctrl_d (test_s4e_terminal_preflight.ScriptedPty.test_normal_hold_release_tap_and_ctrl_d) ... ok
+test_repeated_keys_and_a_slow_first_repeat_fail (test_s4e_terminal_preflight.ScriptedPty.test_repeated_keys_and_a_slow_first_repeat_fail) ... ok
+test_sigterm_and_sighup_interrupt_and_restore (test_s4e_terminal_preflight.ScriptedPty.test_sigterm_and_sighup_interrupt_and_restore) ... ok
+test_the_duration_cap_ends_it (test_s4e_terminal_preflight.ScriptedPty.test_the_duration_cap_ends_it) ... ok
+test_the_error_hook_is_inert_without_the_scripted_flag (test_s4e_terminal_preflight.ScriptedPty.test_the_error_hook_is_inert_without_the_scripted_flag) ... ok
+test_importing_it_loads_no_ros_and_no_spiderx_module (test_s4e_terminal_preflight.Standalone.test_importing_it_loads_no_ros_and_no_spiderx_module) ... ok
+test_imports_are_the_standard_library_only (test_s4e_terminal_preflight.Standalone.test_imports_are_the_standard_library_only) ... ok
+test_hold_window_and_repeat_window (test_s4e_terminal_preflight.TeleopConsistency.test_hold_window_and_repeat_window) ... ok
+test_motion_keys (test_s4e_terminal_preflight.TeleopConsistency.test_motion_keys) ... ok
+test_cycle_boundaries_from_node_events (test_score_s4a.Cycles.test_cycle_boundaries_from_node_events) ... ok
+test_forward_band_edges (test_score_s4a.Cycles.test_forward_band_edges) ... ok
+test_missing_boundary_or_standing_height_is_unmeasured (test_score_s4a.Cycles.test_missing_boundary_or_standing_height_is_unmeasured) ... ok
+test_return_is_measured_from_the_reverse_end_and_net_is_recorded_only (test_score_s4a.Cycles.test_return_is_measured_from_the_reverse_end_and_net_is_recorded_only) ... ok
+test_reverse_and_forward_within_bands_pass (test_score_s4a.Cycles.test_reverse_and_forward_within_bands_pass) ... ok
+test_reverse_band_edges (test_score_s4a.Cycles.test_reverse_band_edges) ... ok
+test_yaw_is_wrapped_and_drift_bands_hold (test_score_s4a.Cycles.test_yaw_is_wrapped_and_drift_bands_hold) ... ok
+test_ambiguous_estop_sources_are_rejected (test_score_s4a.Exception_.test_ambiguous_estop_sources_are_rejected) ... ok
+test_contradictory_sequences_are_rejected (test_score_s4a.Exception_.test_contradictory_sequences_are_rejected) ... ok
+test_missing_acceptance_cancel_response_or_canceled_result (test_score_s4a.Exception_.test_missing_acceptance_cancel_response_or_canceled_result) ... ok
+test_missing_or_failed_key_timestamps_are_rejected (test_score_s4a.Exception_.test_missing_or_failed_key_timestamps_are_rejected) ... ok
+test_reaction_after_the_write_qualifies_and_at_write_start_too (test_score_s4a.Exception_.test_reaction_after_the_write_qualifies_and_at_write_start_too) ... ok
+test_reaction_before_the_write_started_is_rejected (test_score_s4a.Exception_.test_reaction_before_the_write_started_is_rejected) ... ok
+test_reaction_inside_the_recorded_write_qualifies (test_score_s4a.Exception_.test_reaction_inside_the_recorded_write_qualifies) ... ok
+test_key_write_bracket (test_score_s4a.Extraction.test_key_write_bracket) ... ok
+test_teleop_and_controller_parsing (test_score_s4a.Extraction.test_teleop_and_controller_parsing) ... ok
+test_hold_is_measured_not_inferred_from_canceled (test_score_s4a.OwnershipHoldOverall.test_hold_is_measured_not_inferred_from_canceled) ... ok
+test_overall (test_score_s4a.OwnershipHoldOverall.test_overall) ... ok
+test_ownership (test_score_s4a.OwnershipHoldOverall.test_ownership) ... ok
+test_runs_pass (test_score_s4a.Runs.test_runs_pass) ... ok
+test_wrong_direction_level_fault_or_no_ready_fail (test_score_s4a.Runs.test_wrong_direction_level_fault_or_no_ready_fail) ... ok
+test_final_goal_without_the_exception_is_unmeasured (test_score_s4a.Tracking.test_final_goal_without_the_exception_is_unmeasured) ... ok
+test_missing_feedback_on_a_normal_goal_is_unmeasured (test_score_s4a.Tracking.test_missing_feedback_on_a_normal_goal_is_unmeasured) ... ok
+test_pass_with_the_final_goal_na_and_no_value (test_score_s4a.Tracking.test_pass_with_the_final_goal_na_and_no_value) ... ok
+test_thresholds (test_score_s4a.Tracking.test_thresholds) ... ok
+test_the_bench_run_passes_b1_to_b5 (test_score_s4b.BenchRun.test_the_bench_run_passes_b1_to_b5) ... ok
+test_without_the_bag_b5_is_unmeasured_never_pass (test_score_s4b.BenchRun.test_without_the_bag_b5_is_unmeasured_never_pass) ... ok
+test_plan_matches_the_driver_and_limits_are_unchanged (test_score_s4b.Constants.test_plan_matches_the_driver_and_limits_are_unchanged) ... ok
+test_refuses_a_non_empty_output_directory (test_score_s4b.Constants.test_refuses_a_non_empty_output_directory) ... refusing to write into non-empty /tmp/tmpeyfs_jtr
+ok
+test_a_cancel_fault_or_extra_goal_fails_the_plan (test_score_s4b.Contradictions.test_a_cancel_fault_or_extra_goal_fails_the_plan) ... ok
+test_a_space_or_stop_request_is_not_a_release (test_score_s4b.Contradictions.test_a_space_or_stop_request_is_not_a_release) ... ok
+test_a_stop_before_the_hold_window_is_not_a_release (test_score_s4b.Contradictions.test_a_stop_before_the_hold_window_is_not_a_release) ... ok
+test_contradictory_event_order_fails (test_score_s4b.Contradictions.test_contradictory_event_order_fails) ... ok
+test_home_contradictions_fail (test_score_s4b.Contradictions.test_home_contradictions_fail) ... ok
+test_lease_contradictions_fail (test_score_s4b.Contradictions.test_lease_contradictions_fail) ... ok
+test_reversal_contradictions_fail (test_score_s4b.Contradictions.test_reversal_contradictions_fail) ... ok
+test_sim_bounds_and_wall_backstops (test_score_s4b.Contradictions.test_sim_bounds_and_wall_backstops) ... ok
+test_overall (test_score_s4b.CycleTrackingOwnershipStill.test_overall) ... ok
+test_ownership_counts_twelve_goals_and_no_cancel (test_score_s4b.CycleTrackingOwnershipStill.test_ownership_counts_twelve_goals_and_no_cancel) ... ok
+test_stillness_after_lease_loss_is_measured (test_score_s4b.CycleTrackingOwnershipStill.test_stillness_after_lease_loss_is_measured) ... ok
+test_the_composite_cycle_uses_the_s4a_forward_band (test_score_s4b.CycleTrackingOwnershipStill.test_the_composite_cycle_uses_the_s4a_forward_band) ... ok
+test_tracking_needs_feedback_for_every_goal (test_score_s4b.CycleTrackingOwnershipStill.test_tracking_needs_feedback_for_every_goal) ... ok
+test_missing_events_never_pass (test_score_s4b.MissingEvidence.test_missing_events_never_pass) ... ok
+test_missing_records_are_unmeasured (test_score_s4b.MissingEvidence.test_missing_records_are_unmeasured) ... ok
+test_missing_statuses_leave_the_sim_bounds_unmeasured (test_score_s4b.MissingEvidence.test_missing_statuses_leave_the_sim_bounds_unmeasured) ... ok
+test_a_level_1_run_scored_as_level_2_fails (test_score_s4c.BenchRuns.test_a_level_1_run_scored_as_level_2_fails) ... /opt/mm/root/envs/humble/lib/python3.11/json/encoder.py:249: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9r2z413d/driver.jsonl' mode='w' encoding='utf-8'>
+  _iterencode = c_make_encoder(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_live_and_shadow_bench_runs_pass_c1_to_c5_at_both_levels (test_score_s4c.BenchRuns.test_live_and_shadow_bench_runs_pass_c1_to_c5_at_both_levels) ... ok
+test_shadow_and_live_runs_are_never_scored_as_each_other (test_score_s4c.BenchRuns.test_shadow_and_live_runs_are_never_scored_as_each_other) ... ok
+test_without_the_bag_the_motion_parts_are_unmeasured_never_pass (test_score_s4c.BenchRuns.test_without_the_bag_the_motion_parts_are_unmeasured_never_pass) ... ok
+test_a_bench_run_without_receipt_times_is_unmeasured (test_score_s4c.ConfirmationEvidence.test_a_bench_run_without_receipt_times_is_unmeasured) ... ok
+test_a_line_split_across_chunks_is_rebuilt_with_the_completing_receipt (test_score_s4c.ConfirmationEvidence.test_a_line_split_across_chunks_is_rebuilt_with_the_completing_receipt) ... ok
+test_bench_runs_with_every_receipt_timing_pass_c2 (test_score_s4c.ConfirmationEvidence.test_bench_runs_with_every_receipt_timing_pass_c2) ... ok
+test_missing_receipt_evidence_is_unmeasured (test_score_s4c.ConfirmationEvidence.test_missing_receipt_evidence_is_unmeasured) ... ok
+test_received_during_the_write_bracket_or_after_it_returned (test_score_s4c.ConfirmationEvidence.test_received_during_the_write_bracket_or_after_it_returned) ... ok
+test_stale_duplicate_wrong_late_and_ambiguous_confirmations_fail (test_score_s4c.ConfirmationEvidence.test_stale_duplicate_wrong_late_and_ambiguous_confirmations_fail) ... ok
+test_two_presses_need_two_distinct_confirmations_in_order (test_score_s4c.ConfirmationEvidence.test_two_presses_need_two_distinct_confirmations_in_order) ... ok
+test_cli_needs_level_1_or_2_and_refuses_a_non_empty_out (test_score_s4c.Constants.test_cli_needs_level_1_or_2_and_refuses_a_non_empty_out) ... usage: python3 -m unittest [-h] --run RUN --bag BAG --out OUT --level {1,2}
+                           [--disabled-library DISABLED_LIBRARY]
+                           [--restore-report RESTORE_REPORT]
+                           [--harness HARNESS] [--shadow]
+python3 -m unittest: error: the following arguments are required: --level
+usage: python3 -m unittest [-h] --run RUN --bag BAG --out OUT --level {1,2}
+                           [--disabled-library DISABLED_LIBRARY]
+                           [--restore-report RESTORE_REPORT]
+                           [--harness HARNESS] [--shadow]
+python3 -m unittest: error: argument --level: invalid choice: 0 (choose from 1, 2)
+usage: python3 -m unittest [-h] --run RUN --bag BAG --out OUT --level {1,2}
+                           [--disabled-library DISABLED_LIBRARY]
+                           [--restore-report RESTORE_REPORT]
+                           [--harness HARNESS] [--shadow]
+python3 -m unittest: error: argument --level: invalid choice: 3 (choose from 1, 2)
+refusing to write into non-empty /tmp/tmpt7w0w3xb
+ok
+test_the_scorer_and_the_driver_share_the_plan_levels_and_keys (test_score_s4c.Constants.test_the_scorer_and_the_driver_share_the_plan_levels_and_keys) ... ok
+test_a_missing_cycle_check_is_unmeasured (test_score_s4c.Contradictions.test_a_missing_cycle_check_is_unmeasured) ... ok
+test_a_missing_teleop_exit_record_is_unmeasured (test_score_s4c.Contradictions.test_a_missing_teleop_exit_record_is_unmeasured) ... ok
+test_boundary_stop_contradictions (test_score_s4c.Contradictions.test_boundary_stop_contradictions) ... ok
+test_close_contradictions (test_score_s4c.Contradictions.test_close_contradictions) ... ok
+test_keys_and_requests_beyond_the_script (test_score_s4c.Contradictions.test_keys_and_requests_beyond_the_script) ... ok
+test_level_selection_contradictions (test_score_s4c.Contradictions.test_level_selection_contradictions) ... ok
+test_missing_confirmations_are_unmeasured (test_score_s4c.Contradictions.test_missing_confirmations_are_unmeasured) ... ok
+test_plan_wrong_direction_extra_or_duplicate_goal_cancel_and_fault (test_score_s4c.Contradictions.test_plan_wrong_direction_extra_or_duplicate_goal_cancel_and_fault) ... ok
+test_band_edges_are_inclusive_and_one_nanometre_outside_fails (test_score_s4c.Displacement.test_band_edges_are_inclusive_and_one_nanometre_outside_fails) ... ok
+test_drift_height_and_tilt_limits_are_unchanged (test_score_s4c.Displacement.test_drift_height_and_tilt_limits_are_unchanged) ... ok
+test_missing_poses_are_unmeasured (test_score_s4c.Displacement.test_missing_poses_are_unmeasured) ... ok
+test_reverse_is_measured_from_its_own_start_never_the_arm_pose (test_score_s4c.Displacement.test_reverse_is_measured_from_its_own_start_never_the_arm_pose) ... ok
+test_shadow_drops_only_the_signed_band (test_score_s4c.Displacement.test_shadow_drops_only_the_signed_band) ... ok
+test_every_goal_needs_feedback_no_na_and_the_limits_are_unchanged (test_score_s4c.TrackingOwnershipMarginsOverall.test_every_goal_needs_feedback_no_na_and_the_limits_are_unchanged) ... ok
+test_margins_and_freshness (test_score_s4c.TrackingOwnershipMarginsOverall.test_margins_and_freshness) ... ok
+test_overall_ignores_only_not_applicable (test_score_s4c.TrackingOwnershipMarginsOverall.test_overall_ignores_only_not_applicable) ... ok
+test_ownership_live_and_shadow (test_score_s4c.TrackingOwnershipMarginsOverall.test_ownership_live_and_shadow) ... ok
+test_each_close_order_and_both_disarm_reasons_pass_with_the_node_clock_evidence (test_score_s4d.BenchRuns.test_each_close_order_and_both_disarm_reasons_pass_with_the_node_clock_evidence) ... ok
+test_frozen_duration_runs_pass_and_meet_the_sim_bounds (test_score_s4d.BenchRuns.test_frozen_duration_runs_pass_and_meet_the_sim_bounds) ... ok
+test_live_and_shadow_bench_runs_pass_every_event_and_motion_check (test_score_s4d.BenchRuns.test_live_and_shadow_bench_runs_pass_every_event_and_motion_check) ... ok
+test_shadow_and_live_runs_are_never_scored_as_each_other (test_score_s4d.BenchRuns.test_shadow_and_live_runs_are_never_scored_as_each_other) ... ok
+test_the_plan_tables_match_the_driver (test_score_s4d.BenchRuns.test_the_plan_tables_match_the_driver) ... ok
+test_without_the_bag_every_motion_part_is_unmeasured_never_pass (test_score_s4d.BenchRuns.test_without_the_bag_every_motion_part_is_unmeasured_never_pass) ... ok
+test_an_instant_inside_a_phase_is_not_at_rest (test_score_s4d.BoundaryExtraction.test_an_instant_inside_a_phase_is_not_at_rest) ... ok
+test_boundaries_are_found_at_rest_after_continuous_phases (test_score_s4d.BoundaryExtraction.test_boundaries_are_found_at_rest_after_continuous_phases) ... ok
+test_missing_or_uncertain_alignment_makes_every_bag_part_unmeasured (test_score_s4d.BoundaryExtraction.test_missing_or_uncertain_alignment_makes_every_bag_part_unmeasured) ... ok
+test_no_pose_near_the_instant_is_unmeasured (test_score_s4d.BoundaryExtraction.test_no_pose_near_the_instant_is_unmeasured) ... ok
+test_the_0_5_mm_rest_criterion_is_inclusive (test_score_s4d.BoundaryExtraction.test_the_0_5_mm_rest_criterion_is_inclusive) ... ok
+test_a_falling_counter_is_a_contradiction (test_score_s4d.CloseReason.test_a_falling_counter_is_a_contradiction) ... ok
+test_each_rule (test_score_s4d.CloseReason.test_each_rule) ... ok
+test_key_write_times_are_never_used (test_score_s4d.CloseReason.test_key_write_times_are_never_used) ... ok
+test_m10_close_contradictions_fail (test_score_s4d.Contradictions.test_m10_close_contradictions_fail) ... ok
+test_m10_insufficient_timing_evidence_is_unmeasured (test_score_s4d.Contradictions.test_m10_insufficient_timing_evidence_is_unmeasured) ... ok
+test_m16_probe_contradictions_fail (test_score_s4d.Contradictions.test_m16_probe_contradictions_fail) ... ok
+test_m1_plan_contradictions_fail (test_score_s4d.Contradictions.test_m1_plan_contradictions_fail) ... ok
+test_m2_speed_change_contradictions_fail_and_gaps_are_unmeasured (test_score_s4d.Contradictions.test_m2_speed_change_contradictions_fail_and_gaps_are_unmeasured) ... ok
+test_m4_m5_leg_event_contradictions_fail (test_score_s4d.Contradictions.test_m4_m5_leg_event_contradictions_fail) ... ok
+test_m7_m8_m9_release_reversal_and_home_contradictions_fail (test_score_s4d.Contradictions.test_m7_m8_m9_release_reversal_and_home_contradictions_fail) ... ok
+test_cumulative_drift_od2_at_every_boundary_0 (test_score_s4d.Displacement.test_cumulative_drift_od2_at_every_boundary_0) ... ok
+test_cycle_bands_height_and_drift_are_inclusive (test_score_s4d.Displacement.test_cycle_bands_height_and_drift_are_inclusive) ... ok
+test_leg_bands_are_inclusive_od1 (test_score_s4d.Displacement.test_leg_bands_are_inclusive_od1) ... ok
+test_shadow_drops_the_signed_and_leg_bands_only (test_score_s4d.Displacement.test_shadow_drops_the_signed_and_leg_bands_only) ... ok
+test_overall (test_score_s4d.Parts.test_overall) ... ok
+test_ownership_restore_library_and_the_run_installation (test_score_s4d.Parts.test_ownership_restore_library_and_the_run_installation) ... ok
+test_real_boundaries_are_found_at_rest_and_match_the_committed_s3_cycles (test_score_s4d.RealContinuousBoundaries.test_real_boundaries_are_found_at_rest_and_match_the_committed_s3_cycles) ... ok
+test_a_disarm_refused_for_another_reason_fails (test_score_s4d_e.Live.test_a_disarm_refused_for_another_reason_fails) ... /home/user/spiderx_ws/scripts/s4/test_score_s4d_e.py:115: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/spiderx_ws/scripts/s4/../../docs/evidence/m55/s4d_live_20261111T052817Z/restore/restore_verify_20261111T060321Z.txt' mode='r' encoding='utf-8'>
+  text = open(RESTORE).read() if restore else None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_duplicate_cancel_fails (test_score_s4d_e.Live.test_a_duplicate_cancel_fails) ... ok
+test_a_reset_after_x_fails (test_score_s4d_e.Live.test_a_reset_after_x_fails) ... ok
+test_a_second_goal_fails (test_score_s4d_e.Live.test_a_second_goal_fails) ... ok
+test_a_wrong_fault_fails (test_score_s4d_e.Live.test_a_wrong_fault_fails) ... ok
+test_a_wrong_mode_status_fails (test_score_s4d_e.Live.test_a_wrong_mode_status_fails) ... ok
+test_an_aborted_result_fails (test_score_s4d_e.Live.test_an_aborted_result_fails) ... ok
+test_an_extra_key_fails (test_score_s4d_e.Live.test_an_extra_key_fails) ... ok
+test_faulted_within_50_ms_inclusive (test_score_s4d_e.Live.test_faulted_within_50_ms_inclusive) ... ok
+test_feedback_after_the_result_fails_the_cancellation (test_score_s4d_e.Live.test_feedback_after_the_result_fails_the_cancellation) ... ok
+test_hold_motion_and_coverage (test_score_s4d_e.Live.test_hold_motion_and_coverage) ... ok
+test_missing_deadline_evidence_is_unmeasured (test_score_s4d_e.Live.test_missing_deadline_evidence_is_unmeasured) ... ok
+test_no_bag_feedback_is_unmeasured_tracking (test_score_s4d_e.Live.test_no_bag_feedback_is_unmeasured_tracking) ... ok
+test_no_driver_feedback_before_x_is_unmeasured (test_score_s4d_e.Live.test_no_driver_feedback_before_x_is_unmeasured) ... ok
+test_nominal_live_run_passes_every_check (test_score_s4d_e.Live.test_nominal_live_run_passes_every_check) ... ok
+test_reference_moving_after_the_cancel_fails (test_score_s4d_e.Live.test_reference_moving_after_the_cancel_fails) ... ok
+test_restore_not_verified_fails_or_missing_is_unmeasured (test_score_s4d_e.Live.test_restore_not_verified_fails_or_missing_is_unmeasured) ... ok
+test_succeeded_despite_the_cancel_is_unmeasured_not_pass (test_score_s4d_e.Live.test_succeeded_despite_the_cancel_is_unmeasured_not_pass) ... ok
+test_teleop_exit_1_fails (test_score_s4d_e.Live.test_teleop_exit_1_fails) ... ok
+test_tracking_limits_unchanged (test_score_s4d_e.Live.test_tracking_limits_unchanged) ... ok
+test_travel_beyond_0_15_m_fails (test_score_s4d_e.Live.test_travel_beyond_0_15_m_fails) ... ok
+test_unexpected_refusals_fail_and_expected_ones_pass (test_score_s4d_e.Live.test_unexpected_refusals_fail_and_expected_ones_pass) ... ok
+test_wrong_level_change_or_unattributed_confirmation_fails (test_score_s4d_e.Live.test_wrong_level_change_or_unattributed_confirmation_fails) ... ok
+test_x_after_the_result_fails (test_score_s4d_e.Live.test_x_after_the_result_fails) ... ok
+test_a_dispatch_status_in_shadow_fails (test_score_s4d_e.Shadow.test_a_dispatch_status_in_shadow_fails) ... ok
+test_a_live_result_label_is_never_given_to_shadow (test_score_s4d_e.Shadow.test_a_live_result_label_is_never_given_to_shadow) ... ok
+test_controller_traffic_or_feedback_in_shadow_fails (test_score_s4d_e.Shadow.test_controller_traffic_or_feedback_in_shadow_fails) ... ok
+test_nominal_shadow_passes_as_shadow_only (test_score_s4d_e.Shadow.test_nominal_shadow_passes_as_shadow_only) ... ok
+test_close_rules (test_score_s4e.Close.test_close_rules) ... ok
+test_a_goal_after_the_fault_fails (test_score_s4e.Estop.test_a_goal_after_the_fault_fails) ... ok
+test_hold_motion_fails_and_a_coverage_gap_is_unmeasured (test_score_s4e.Estop.test_hold_motion_fails_and_a_coverage_gap_is_unmeasured) ... ok
+test_two_cancels_or_a_late_fault_fail (test_score_s4e.Estop.test_two_cancels_or_a_late_fault_fail) ... ok
+test_home_at_boundary_0_branch (test_score_s4e.Home.test_home_at_boundary_0_branch) ... ok
+test_home_not_at_ready_or_too_many_goals_fails (test_score_s4e.Home.test_home_not_at_ready_or_too_many_goals_fails) ... ok
+test_controller_traffic_must_match_the_node (test_score_s4e.Live.test_controller_traffic_must_match_the_node) ... ok
+test_live_session_passes (test_score_s4e.Live.test_live_session_passes) ... ok
+test_succeeded_despite_the_cancel_is_unmeasured_and_aborted_fails (test_score_s4e.Live.test_succeeded_despite_the_cancel_is_unmeasured_and_aborted_fails) ... ok
+test_tracking_limits_and_the_finding (test_score_s4e.Live.test_tracking_limits_and_the_finding) ... ok
+test_shadow_session_passes_as_shadow_only (test_score_s4e.Nominal.test_shadow_session_passes_as_shadow_only) ... ok
+test_the_bench_session_follows_the_plan (test_score_s4e.Nominal.test_the_bench_session_follows_the_plan) ... ok
+test_macro_parsing (test_score_s4e.Overall.test_macro_parsing) ... ok
+test_overall_rule (test_score_s4e.Overall.test_overall_rule) ... ok
+test_the_contract_numbers (test_score_s4e.Overall.test_the_contract_numbers) ... ok
+test_a_forbidden_key_fails_the_plan (test_score_s4e.Plan.test_a_forbidden_key_fails_the_plan) ... ok
+test_a_short_k2_fails_the_plan_and_leaves_h3_unmeasured (test_score_s4e.Plan.test_a_short_k2_fails_the_plan_and_leaves_h3_unmeasured) ... ok
+test_an_escape_sequence_fails_the_plan (test_score_s4e.Plan.test_an_escape_sequence_fails_the_plan) ... ok
+test_more_than_30_goals_fails (test_score_s4e.Plan.test_more_than_30_goals_fails) ... ok
+test_refusal_level_budget_fault_rejection_and_mode (test_score_s4e.Plan.test_refusal_level_budget_fault_rejection_and_mode) ... ok
+test_attestation_driver_scan_terminal_and_holders (test_score_s4e.Provenance.test_attestation_driver_scan_terminal_and_holders) ... ok
+test_missing_provenance_is_unmeasured_and_blocks_every_human_criterion (test_score_s4e.Provenance.test_missing_provenance_is_unmeasured_and_blocks_every_human_criterion) ... ok
+test_other_scripted_markers_fail (test_score_s4e.Provenance.test_other_scripted_markers_fail) ... ok
+test_scripted_input_fails_h1_and_every_human_criterion (test_score_s4e.Provenance.test_scripted_input_fails_h1_and_every_human_criterion) ... ok
+test_a_goal_before_k3_fails (test_score_s4e.Release.test_a_goal_before_k3_fails) ... ok
+test_a_wrong_first_transition_fails_and_none_is_unmeasured (test_score_s4e.Release.test_a_wrong_first_transition_fails_and_none_is_unmeasured) ... ok
+test_band_edges (test_score_s4e.Release.test_band_edges) ... ok
+test_a_key_repeat_gap_line_fails (test_score_s4e.Repeat.test_a_key_repeat_gap_line_fails) ... ok
+test_a_slow_first_repeat_fails (test_score_s4e.Repeat.test_a_slow_first_repeat_fails) ... ok
+test_a_stall_in_the_hold_fails_repeat_and_shows_in_the_node (test_score_s4e.Repeat.test_a_stall_in_the_hold_fails_repeat_and_shows_in_the_node) ... ok
+test_the_preflight_decides_or_is_unmeasured (test_score_s4e.Repeat.test_the_preflight_decides_or_is_unmeasured) ... ok
+test_evidence_presence_and_consistency (test_score_s4e.RestoreAndEvidence.test_evidence_presence_and_consistency) ... ok
+test_restore_missing_is_unmeasured (test_score_s4e.RestoreAndEvidence.test_restore_missing_is_unmeasured) ... ok
+test_joint_margin_ages_and_missing_poses (test_score_s4e.Safety.test_joint_margin_ages_and_missing_poses) ... ok
+test_pose_limits (test_score_s4e.Safety.test_pose_limits) ... ok
+test_a_goal_after_the_stop_before_h_fails (test_score_s4e.StopLatch.test_a_goal_after_the_stop_before_h_fails) ... ok
+test_latch_not_exercised_is_unmeasured (test_score_s4e.StopLatch.test_latch_not_exercised_is_unmeasured) ... ok
+test_no_stopping_on_the_request_fails (test_score_s4e.StopLatch.test_no_stopping_on_the_request_fails) ... ok
+test_space_at_ready_is_unmeasured (test_score_s4e.StopLatch.test_space_at_ready_is_unmeasured) ... ok
+test_shadow_traffic_rules (test_score_s4e.Traffic.test_shadow_traffic_rules) ... ok
+
+----------------------------------------------------------------------
+Ran 378 tests in 135.244s
+
+OK
