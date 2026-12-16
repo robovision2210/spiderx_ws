@@ -1,4 +1,7 @@
-"""EKF (robot_localization) for SpiderX. CONFIGURED BUT BLOCKED - not started by any other launch.
+"""EKF (robot_localization) for SpiderX. CONFIGURED BUT BLOCKED FOR HARDWARE - not started by any
+other launch. In SIMULATION, spiderx_bringup fortress_m7_odometry.launch.py starts the EKF with
+config/ekf.yaml and its inputs (docs/M7_M9_SIMULATION_RESULTS.md); the text below describes the
+hardware case.
 
     ros2 launch spiderx_localization local_localization.launch.py
 

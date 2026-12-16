@@ -46,6 +46,14 @@ Controlled stop, direction and speed
 * home: from a mid-cycle boundary, walk the fewest phases to the nearest cycle boundary (neutral
   stance), then READY.
 
+In-place turning (opt-in; the node's --turning, config m55_turning.yaml)
+--------------------------------------------------------------------
+* A second gait family (TurnLibrary): counter-clockwise turning cycles about the centroid of the
+  neutral foot tips, clockwise = the same phases in reverse time, validated like the crawl.
+* /cmd_vel angular.z alone selects a turning level; linear.x with angular.z is rejected.
+* The family changes only at a cycle boundary (the shared neutral stance), like a speed level.
+* Without --turning the library, the mapping, the events and the status are exactly the above.
+
 Shadow mode (m55_contract.M55_LOCOMOTION_DISPATCH_ENABLED = False, the only mode in this build):
 the same state machine runs against ShadowTransport, which verifies and records every goal the
 session would send and reports it complete after its planned duration. Continuity is then checked
@@ -303,6 +311,68 @@ def load_config(config_dir=None):
     return parse_config(yaml.safe_load(raw), hashlib.sha256(raw).hexdigest())
 
 
+# ================================================================ in-place turning (opt-in)
+TURN_CONFIG_SCHEMA = 'spiderx.m55.turning/1'
+TURN_CONFIG_FILE = 'm55_turning.yaml'
+
+
+@dataclass(frozen=True)
+class TurnConfig:
+    """The opt-in turning levels (m55_turning.yaml). Every other gait value is the main config's
+    gait section, unchanged."""
+    yaw_levels_rad: tuple
+    yaw_deadband_rad_s: float
+    status: str
+    sha256: str = None
+
+    def to_dict(self):
+        return {'schema': TURN_CONFIG_SCHEMA, 'status': self.status, 'sha256': self.sha256,
+                'yaw_levels_rad': list(self.yaw_levels_rad),
+                'yaw_deadband_rad_s': self.yaw_deadband_rad_s}
+
+
+def turn_params(cfg, yaw_rad):
+    g = cfg.gait
+    return cr.TurnParams(
+        yaw_rad=float(yaw_rad), lift_m=g.lift_m, min_shift_s=g.min_shift_s,
+        min_swing_s=g.min_swing_s, design_margin_m=g.design_margin_m,
+        min_margin_m=g.min_margin_m, max_joint_speed_rad_s=g.max_joint_speed_rad_s,
+        speed_use=g.speed_use, point_dt_s=g.point_dt_s, check_dt_s=g.check_dt_s,
+        spline_tolerance_rad=g.spline_tolerance_rad)
+
+
+def parse_turn_config(data, cfg, sha256=None):
+    """Strictly validated TurnConfig, checked against the main config `cfg`."""
+    if not isinstance(data, dict):
+        raise LocomotionError('the M5.5 turning config must be a mapping')
+    expected = {'schema', 'status', 'yaw_levels_rad', 'yaw_deadband_rad_s'}
+    if set(data) != expected:
+        raise LocomotionError(f'turning config keys {sorted(data)} != {sorted(expected)}')
+    if data['schema'] != TURN_CONFIG_SCHEMA:
+        raise LocomotionError(f'schema {data["schema"]!r} != {TURN_CONFIG_SCHEMA!r}')
+    if data['status'] != 'provisional':
+        raise LocomotionError('turning status must be "provisional" until acceptance evidence '
+                              'exists')
+    levels = _value('turning', 'yaw_levels_rad', _LEVELS, data['yaw_levels_rad'])
+    deadband = _value('turning', 'yaw_deadband_rad_s', _POS, data['yaw_deadband_rad_s'])
+    if deadband <= cfg.command.unsupported_tolerance:
+        raise LocomotionError('turning.yaw_deadband_rad_s must exceed '
+                              'command.unsupported_tolerance')
+    try:
+        for yaw in levels:
+            turn_params(cfg, yaw).check()
+    except cr.CrawlError as e:
+        raise LocomotionError(f'turning: {e}') from None
+    return TurnConfig(levels, deadband, data['status'], sha256)
+
+
+def load_turn_config(cfg, config_dir=None):
+    path = os.path.join(os.path.dirname(config_path(config_dir)), TURN_CONFIG_FILE)
+    with open(path, 'rb') as f:
+        raw = f.read()
+    return parse_turn_config(yaml.safe_load(raw), cfg, hashlib.sha256(raw).hexdigest())
+
+
 # ======================================================================== phase goals
 def _r(x):
     return round(float(x), 9)
@@ -370,10 +440,14 @@ class PhaseLibrary:
     """Every dispatchable phase goal, built from validated forward crawl templates."""
 
     NEUTRAL_TOLERANCE_RAD = 1e-6
+    PARAMS = cr.CrawlParams             # the template family this library accepts
 
     def __init__(self, templates, lead_s):
         if not templates:
             raise LocomotionError('at least one crawl template is required')
+        if any(not isinstance(getattr(t, 'params', None), self.PARAMS) for t in templates):
+            raise LocomotionError(f'templates must be built from m55_crawl.'
+                                  f'{self.PARAMS.__name__}')
         temps = sorted(templates, key=lambda t: t.params.stride_m)
         first = temps[0]
         if not (_number(lead_s) and lead_s > 0):
@@ -497,6 +571,47 @@ def build_library(cfg, designer=None, progress=None):
     return PhaseLibrary(temps, cfg.dispatch.phase_lead_s)
 
 
+class TurnLibrary(PhaseLibrary):
+    """Every dispatchable IN-PLACE TURNING phase goal (opt-in), from validated counter-clockwise
+    m55_crawl turn templates. Same structure, checks and fingerprints as PhaseLibrary:
+    direction +1 = counter-clockwise (seen from above), -1 = clockwise (the same phases in
+    reverse time). Its 'strides' are yaw per cycle (rad) and its speeds are yaw rates (rad/s,
+    including the per-phase lead-in). Its cycle starts and ends in the crawl's neutral stance."""
+
+    PARAMS = cr.TurnParams
+
+    @property
+    def rates_rad_s(self):
+        return list(self.speeds_m_s)
+
+    def describe(self):
+        return {'family': 'turn',
+                'levels': [{'level': i, 'yaw_rad': t.params.yaw_rad, 'cycle_s': t.cycle_s,
+                            'rate_rad_s': self.speeds_m_s[i],
+                            'template_rate_rad_s': t.report.get('yaw_rate_rad_s'),
+                            'center_m': t.report.get('center_m'),
+                            'min_static_margin_m': t.report.get('min_static_margin_m'),
+                            'max_joint_speed_rad_s': t.report.get('max_joint_speed_rad_s'),
+                            'phase_durations_s': t.report.get('phase_durations_s')}
+                           for i, t in enumerate(self.templates)],
+                'phases_per_cycle': self.n_phases,
+                'phase_sequence': [list(x) for x in self.templates[0].phase_info],
+                'lead_s': self.lead_s, 'goals': len(self.goals),
+                'joint_names': list(self.joint_names)}
+
+
+def build_turn_library(cfg, tcfg, designer=None, progress=None):
+    """Design and validate one in-place turning template per yaw level (~15 s each), then the
+    TurnLibrary. Raises CrawlError if any level fails validation."""
+    designer = designer or cr.load_designer()
+    temps = []
+    for yaw in tcfg.yaw_levels_rad:
+        if progress:
+            progress(f'designing and validating the {yaw:.2f} rad turning template')
+        temps.append(cr.build_turn_template(designer, turn_params(cfg, yaw)))
+    return TurnLibrary(temps, cfg.dispatch.phase_lead_s)
+
+
 # ======================================================================== transports
 class ShadowTransport:
     """Gate-False transport: verifies and RECORDS each goal, reports it complete once its planned
@@ -597,25 +712,59 @@ class _Goal:
     cancel_response: int = None
     max_error: float = 0.0
     accept_sim: float = None          # newest joint-state stamp when the acceptance was handled
+    family: str = cmd.WALK            # the library the goal came from
 
 
 class LocomotionSession:
-    """The locomotion state machine. Feed it inputs, call step(wall) periodically."""
+    """The locomotion state machine. Feed it inputs, call step(wall) periodically.
 
-    def __init__(self, cfg, library, transport, log_size=500):
+    Opt-in in-place turning (turn_library and turn_config given; the node's --turning): a second
+    gait family whose cycles start and end in the same neutral stance. The family (like the
+    speed level) changes only at a cycle boundary (b = 0). A request for the other family while
+    mid-cycle first finishes the current family's cycle: in the direction in flight, or, from
+    rest, along the fewest phases (as `home`). Without turn_library nothing here changes."""
+
+    def __init__(self, cfg, library, transport, log_size=500, turn_library=None,
+                 turn_config=None):
         if transport.mode not in ('shadow', 'dispatch'):
             raise LocomotionError(f'unknown transport mode {transport.mode!r}')
         if transport.mode == 'dispatch' and not c55.M55_LOCOMOTION_DISPATCH_ENABLED:
             raise DispatchDisabled(c55.M55_DISPATCH_DISABLED_MESSAGE)
         if cfg.command.deadband_m_s >= library.speeds_m_s[0]:
             raise LocomotionError('command.deadband_m_s must be below the slowest level speed')
+        yaw = {}
+        if (turn_library is None) != (turn_config is None):
+            raise LocomotionError('turning needs both turn_library and turn_config')
+        if turn_library is not None:
+            if not isinstance(turn_library, TurnLibrary) or type(library) is not PhaseLibrary:
+                raise LocomotionError('turn_library must be a TurnLibrary (and library the '
+                                      'walking PhaseLibrary)')
+            if turn_library.joint_names != library.joint_names or \
+                    turn_library.n_phases != library.n_phases:
+                raise LocomotionError('the turning and walking libraries differ in joints or '
+                                      'phases per cycle')
+            a, b = turn_library.boundary_positions(0, 0), library.boundary_positions(0, 0)
+            if max(abs(a[n] - b[n]) for n in library.joint_names) > \
+                    PhaseLibrary.NEUTRAL_TOLERANCE_RAD:
+                raise LocomotionError('the turning and walking cycles start in different '
+                                      'neutral stances')
+            if turn_library.fingerprints & library.fingerprints:
+                raise LocomotionError('a turning goal duplicates a walking goal')
+            yaw = {'yaw_rates_rad_s': turn_library.speeds_m_s,
+                   'yaw_deadband_rad_s': turn_config.yaw_deadband_rad_s}
         self.cfg = cfg
         self.lib = library
+        self.turn_lib = turn_library
+        self.turn_cfg = turn_config
+        self.family = cmd.WALK            # the gait family of self.level and self.b
+        self.rest_family = cmd.WALK       # the family of self.rest
+        self.planned_yaw = 0.0            # turning: planned body yaw since start (rad)
+        self.turn_cycles = 0
         self.transport = transport
         self.shadow = transport.mode == 'shadow'
         self.lease = cmd.CommandLease(
             cmd.CommandMapper(library.speeds_m_s, cfg.command.deadband_m_s,
-                              cfg.command.unsupported_tolerance),
+                              cfg.command.unsupported_tolerance, **yaw),
             cfg.command.lease_s, cfg.command.max_rate_hz, cfg.command.rate_window_s,
             cfg.command.burst_window_s, cfg.command.max_burst)
         self.state = DISARMED
@@ -656,6 +805,30 @@ class LocomotionSession:
         self.n_events += 1
         self.log.append({'n': self.n_events, 'wall': wall, 'event': event, 'state': self.state,
                          **detail})
+
+    def _family_lib(self, family=None):
+        return self.turn_lib if (family or self.family) == cmd.TURN else self.lib
+
+    def _toward_neutral(self):
+        """The direction with the fewest phases to the cycle boundary (as `home`)."""
+        return 1 if self.lib.n_phases - self.b < self.b else -1
+
+    def _select(self, wall, intent):
+        """At rest with a moving intent: switch family/level at a cycle boundary, then return
+        the direction of the next phase. Mid-cycle, a different family first finishes the
+        current cycle (the direction in flight, or from rest the fewest phases); a different
+        level of the same family keeps the current level (the original rule)."""
+        if self.b == 0 and (intent.family, intent.level) != (self.family, self.level):
+            if intent.family == self.family:
+                self._event(wall, 'level_change', previous=self.level, level=intent.level)
+            else:
+                self._event(wall, 'family_change', previous_family=self.family,
+                            family=intent.family, previous_level=self.level,
+                            level=intent.level)
+            self.family, self.level = intent.family, intent.level
+        if intent.family != self.family:
+            return self.direction or self._toward_neutral()
+        return intent.direction
 
     def _set(self, wall, state, why):
         if state != self.state:
@@ -832,20 +1005,28 @@ class LocomotionSession:
         if intent.moving:
             return self._refuse(wall, 'arm', MOVING_COMMAND)
         tol = self.cfg.dispatch.continuity_tolerance_rad
-        level, b, err = resolve_arm_posture(self.lib.candidates(self._measured(), tol),
-                                            self.rest, self.shadow)
+        # the rest record names its family: a mid-cycle turning rest is matched against the
+        # turning boundaries (turning only; otherwise always the walking library)
+        family = self.rest_family if self.turn_lib is not None else cmd.WALK
+        level, b, err = resolve_arm_posture(
+            self._family_lib(family).candidates(self._measured(), tol), self.rest, self.shadow)
         if level is None:
             return self._refuse(wall, 'arm', b, err)
+        if b == 0 and family != cmd.WALK:
+            family, level = cmd.WALK, 0       # neutral is shared: the first command chooses
+        self.family = family
         self.level, self.b = level, b
         self.rest = (level, b)
+        self.rest_family = family
         self.direction = 0
         self.stop_latched = False
         self.lease.clear()
         self.armed_wall = wall
-        self.virtual_q = self.lib.boundary_positions(self.level, self.b)
+        self.virtual_q = self._family_lib().boundary_positions(self.level, self.b)
         self.pose_at_arm = None if self.pose is None else self.pose[2]
         self._set(wall, READY, 'arm')
-        return self._accept(wall, 'arm', f'armed at boundary {self.b} (level {self.level}, '
+        fam = f'{family} ' if self.turn_lib is not None else ''
+        return self._accept(wall, 'arm', f'armed at boundary {self.b} ({fam}level {self.level}, '
                                          f'posture error {err:.4f} rad)')
 
     def _disarm(self, wall):
@@ -918,7 +1099,7 @@ class LocomotionSession:
 
     def _dispatch(self, wall, direction, state):
         """Send the next phase from boundary self.b in `direction` (continuity checked)."""
-        goal = self.lib.goal(self.level, self.b, direction)
+        goal = self._family_lib().goal(self.level, self.b, direction)
         if not self.shadow and not c55.M55_LOCOMOTION_DISPATCH_ENABLED:
             self._fault(wall, DISPATCH_DISABLED)
             return
@@ -939,9 +1120,10 @@ class LocomotionSession:
         except Exception as e:  # noqa: BLE001 - outcome unknown: fault, hold, rest unknown
             self._fault(wall, TRANSPORT_ERROR, error=repr(e))
             return
-        self.goal = _Goal(seq, goal, wall)
+        self.goal = _Goal(seq, goal, wall, family=self.family)
         self.direction = direction
-        self._event(wall, 'goal_sent', seq=seq, continuity_error_rad=err, **goal.summary())
+        fam = {} if self.turn_lib is None else {'family': self.family}
+        self._event(wall, 'goal_sent', seq=seq, continuity_error_rad=err, **goal.summary(), **fam)
         self._set(wall, state, 'dispatch')
 
     def _phase_done(self, wall):
@@ -951,6 +1133,7 @@ class LocomotionSession:
         P = self.lib.n_phases
         self.b = g.b_to % P
         self.rest = (g.level, self.b)
+        self.rest_family = record.family
         self.phases_completed += 1
         self.rest_wall = wall
         newest = None if self.js is None else self.js[1]
@@ -959,10 +1142,16 @@ class LocomotionSession:
         # than the goal's planned end in sim time (acceptance stamp + duration)
         planned_end = None if record.accept_sim is None else record.accept_sim + g.duration_s
         self.rest_required_stamp = planned_end
-        self.planned_xy = [self.planned_xy[0] + g.body_delta[0],
-                           self.planned_xy[1] + g.body_delta[1]]
-        if (g.direction > 0 and g.b_to == P) or (g.direction < 0 and g.b_to == 0):
-            self.cycles += g.direction
+        cycle_end = (g.direction > 0 and g.b_to == P) or (g.direction < 0 and g.b_to == 0)
+        if record.family == cmd.TURN:
+            self.planned_yaw += g.body_delta[2]
+            if cycle_end:
+                self.turn_cycles += g.direction
+        else:
+            self.planned_xy = [self.planned_xy[0] + g.body_delta[0],
+                               self.planned_xy[1] + g.body_delta[1]]
+            if cycle_end:
+                self.cycles += g.direction
         if self.shadow:
             self.virtual_q = g.end
         self._event(wall, 'phase_done', b=self.b, phase=g.phase, direction=g.direction)
@@ -1000,10 +1189,7 @@ class LocomotionSession:
                 self._dispatch(wall, self.homing, WALKING)
             return
         if intent.moving and not self.stop_latched:
-            if self.b == 0 and intent.level != self.level:
-                self._event(wall, 'level_change', previous=self.level, level=intent.level)
-                self.level = intent.level
-            self._dispatch(wall, intent.direction, WALKING)
+            self._dispatch(wall, self._select(wall, intent), WALKING)
             return
         self.direction = 0
         self._set(wall, READY, 'intent_stop')
@@ -1059,10 +1245,7 @@ class LocomotionSession:
         if not intent.moving:
             self.stop_latched = False
         elif not self.stop_latched:
-            if self.b == 0 and intent.level != self.level:
-                self._event(wall, 'level_change', previous=self.level, level=intent.level)
-                self.level = intent.level
-            self._dispatch(wall, intent.direction, STARTING)
+            self._dispatch(wall, self._select(wall, intent), STARTING)
 
     def _monitor(self, wall):
         for check in (self._joint_problem, self._pose_problem, self._graph_problem):
@@ -1109,6 +1292,7 @@ class LocomotionSession:
             if not g.accepted:
                 self.goal = None
                 self.rest = (g.goal.level, g.goal.b_from % self.lib.n_phases)   # never moved
+                self.rest_family = g.family
                 if self.state != FAULTED:
                     self._fault(wall, GOAL_REJECTED, seq=g.seq)
             elif self.state == STARTING:
@@ -1131,6 +1315,7 @@ class LocomotionSession:
                 if status == STATUS_SUCCEEDED:         # it completed despite the cancel
                     self.b = g.goal.b_to % self.lib.n_phases
                     self.rest = (g.goal.level, self.b)
+                    self.rest_family = g.family
                     if self.shadow:
                         self.virtual_q = g.goal.end
             elif status == STATUS_SUCCEEDED:
@@ -1163,7 +1348,7 @@ class LocomotionSession:
             if self.pose_at_arm is not None:
                 a = self.pose_at_arm
                 gt['delta_since_arm_xy'] = [p['xy'][0] - a['xy'][0], p['xy'][1] - a['xy'][1]]
-        return {
+        out = {
             'schema': STATUS_SCHEMA, 'milestone': c55.MILESTONE, 'state': self.state,
             'mode': self.transport.mode, 'dispatch_gate': c55.M55_LOCOMOTION_DISPATCH_ENABLED,
             'levels_m_s': list(self.lib.speeds_m_s), 'strides_m': list(self.lib.strides_m),
@@ -1191,6 +1376,18 @@ class LocomotionSession:
             'goals_recorded': getattr(self.transport, 'sent', None),
             'monitors': mon, 'ground_truth': gt,
         }
+        if self.turn_lib is not None:          # only with turning: the default status is unchanged
+            out['intent']['family'] = intent.family
+            if g is not None:
+                out['goal']['family'] = g.family
+            out['turning'] = {
+                'family': self.family, 'rest_family': self.rest_family,
+                'yaw_levels_rad': list(self.turn_lib.strides_m),
+                'rates_rad_s': list(self.turn_lib.speeds_m_s),
+                'turn_cycles': self.turn_cycles, 'planned_yaw_rad': self.planned_yaw,
+                'labels': {'planned_displacement_xy_m': 'walking phases only, summed in '
+                                                        'base_link without the planned yaw'}}
+        return out
 
 
 __all__ = ['LocomotionConfig', 'LocomotionError', 'GoalRefused', 'DispatchDisabled',
@@ -1198,4 +1395,6 @@ __all__ = ['LocomotionConfig', 'LocomotionError', 'GoalRefused', 'DispatchDisabl
            'build_library', 'goal_fingerprint', 'verify_goal', 'ShadowTransport',
            'resolve_arm_posture',
            'LocomotionSession', 'STATES', 'DISARMED', 'READY', 'STARTING', 'WALKING', 'STOPPING',
-           'FAULTED', 'FAULT_REASONS', 'CONFIG_SCHEMA', 'STATUS_SCHEMA', 'GOAL_SCHEMA']
+           'FAULTED', 'FAULT_REASONS', 'CONFIG_SCHEMA', 'STATUS_SCHEMA', 'GOAL_SCHEMA',
+           'TurnConfig', 'TurnLibrary', 'build_turn_library', 'parse_turn_config',
+           'load_turn_config', 'turn_params', 'TURN_CONFIG_SCHEMA', 'TURN_CONFIG_FILE']

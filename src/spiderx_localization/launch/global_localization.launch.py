@@ -1,4 +1,6 @@
-"""AMCL + map server for SpiderX. CONFIGURED BUT BLOCKED - not started by any other launch.
+"""AMCL + map server for SpiderX. CONFIGURED BUT BLOCKED FOR HARDWARE - not started by any other
+launch. In SIMULATION, use spiderx_bringup fortress_m9_navigation.launch.py (amcl_sim.yaml;
+docs/M7_M9_SIMULATION_RESULTS.md); the text below describes the hardware case.
 
     ros2 launch spiderx_localization global_localization.launch.py map:=/path/to/map.yaml
 

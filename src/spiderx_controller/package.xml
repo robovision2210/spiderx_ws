@@ -36,6 +36,8 @@
   <exec_depend>builtin_interfaces</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <!-- M7 leg odometry (nav_msgs/Odometry) -->
+  <exec_depend>nav_msgs</exec_depend>
   <!-- M4.5 offline gait analysis figures (tables are written without it) -->
   <exec_depend>python3-matplotlib</exec_depend>
 

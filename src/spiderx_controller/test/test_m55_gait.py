@@ -6,6 +6,7 @@ Slow (the kinematic design is ~20-25 s per stride level; the templates are built
 module). Offline only: no ROS graph, no simulator.
 """
 
+import hashlib
 import json
 import os
 
@@ -29,6 +30,11 @@ M6D_FINGERPRINT = '0d6ef4171f2d338a01e76b934be94d1a4386e7c0fc68fe74262fb3c65005f
 M61_CONTENT_SHA256 = '94a492c43fcc046125d6bc71ee7f1d9a8a5d8466f1a1bdd9958a16044dd58e64'
 M61_TRAJECTORY_ID = '241760e7dfd5ef12'
 M61_FINGERPRINT = '9dba1a173e212bfc172ffcd7da59124f87e98a321906e914e9d60e55595e5c3a'
+# the frozen walking library (S4c/S4e record docs/evidence/m55/s4c_l1_live_20261102T182303Z/
+# disabled/library.json): sha256 of the sorted goal fingerprints, and of library.json
+FROZEN_WALKING_GOALS = 54
+FROZEN_WALKING_DIGEST = '62f8a10075e90571bfc42afb4635eddd235d8681f589f027734fa5ca2c03e732'
+FROZEN_LIBRARY_JSON_SHA256 = '917fc4d796efe2344d0edcf038a1f7186d053622df250d9b389690a87d485d8e'
 
 
 @pytest.fixture(scope='module')
@@ -147,6 +153,17 @@ def test_library_speeds(lib, temps):
     for v, t in zip(lib.speeds_m_s, temps):
         assert v < t.report['speed_m_s']                   # the lead-in costs speed
     assert max(g.duration_s for g in lib.goals.values()) < 6.0
+
+
+def test_the_walking_library_identity_is_frozen(cfg, lib):
+    """The walking goals and the node's library.json content are exactly the frozen S4c/S4e
+    record: nothing added since (the opt-in turning family included) may change them."""
+    assert len(lib.goals) == FROZEN_WALKING_GOALS
+    digest = hashlib.sha256('\n'.join(sorted(lib.fingerprints)).encode()).hexdigest()
+    assert digest == FROZEN_WALKING_DIGEST
+    text = json.dumps({'config': cfg.to_dict(), 'library': lib.describe(),
+                       'non_claims': list(c55.NON_CLAIMS)}, indent=1, sort_keys=True)
+    assert hashlib.sha256(text.encode()).hexdigest() == FROZEN_LIBRARY_JSON_SHA256
 
 
 # ==================================================================== walking (fake plant)

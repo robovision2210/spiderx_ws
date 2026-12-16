@@ -1,0 +1,11 @@
+commit 0f13b21997245522e2272c6747f8b68e4d067c14
+Author:     Claude <noreply@anthropic.com>
+AuthorDate: Mon Dec 14 09:06:27 2026 +0000
+Commit:     Claude <noreply@anthropic.com>
+CommitDate: Wed Dec 16 09:47:28 2026 +0000
+
+    LOCAL ONLY, never pushed: enable M5.5 dispatch for the M7/M8/M9 simulation runs
+
+ src/spiderx_controller/spiderx_controller/m55_contract.py | 2 +-
+ src/spiderx_controller/test/m55_gate.py                   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)

@@ -1,16 +1,20 @@
-# robot_localization EKF for SpiderX. CONFIGURED BUT BLOCKED (see STATUS.md).
+# robot_localization EKF for SpiderX (M7, SIMULATION): /odometry/filtered and TF odom -> dummy_link.
 #
-# Neither input exists yet. This file defines the interface that future components must provide:
-#   odom0: /spiderx/leg_odometry  nav_msgs/Odometry  from the future gait/leg-odometry node
-#   imu0:  /imu/data              sensor_msgs/Imu    from a future IMU (spiderx_firmware/config/imu_template.yaml)
-# Nothing in this repository publishes these, and nothing may fake them.
+# Inputs (Gazebo ground truth is never an input):
+#   odom0: /spiderx/leg_odometry  nav_msgs/Odometry  spiderx_controller m7_leg_odometry_node
+#          (joint-angle leg odometry; twist in dummy_link: vx, vy, vyaw are fused)
+#   imu0:  /imu/data              sensor_msgs/Imu    the simulated IMU of the description's
+#          navigation:=true (yaw rate only; no bias is simulated, see spiderx_fortress.gazebo.xacro)
+# Started by spiderx_bringup/launch/fortress_m7_odometry.launch.py. No hardware input exists.
 #
-# base_link_frame is dummy_link, the root of the URDF TF tree (it coincides with base_link).
-# The EKF publishes odom -> dummy_link. Publishing odom -> base_link instead would give base_link
-# two parents and break TF.
+# base_link_frame is dummy_link, the root of the URDF TF tree (it coincides with base_link; its
+# axes are NOT REP-103: +x robot right, +y robot front). The EKF publishes odom -> dummy_link.
+# Publishing odom -> base_link or odom -> base_footprint instead would give that frame two parents
+# and break TF. REP-103 consumers (SLAM, AMCL, Nav2) use base_footprint, a child of base_link.
 ekf_filter_node:
   ros__parameters:
     frequency: 30.0
+    sensor_timeout: 0.5
     two_d_mode: true
     publish_tf: true
     map_frame: map
@@ -26,11 +30,14 @@ ekf_filter_node:
                    false, false, true,
                    false, false, false]
     odom0_differential: false
+    odom0_queue_size: 10
 
     imu0: /imu/data
     imu0_config: [false, false, false,
-                  false, false, true,
+                  false, false, false,
                   false, false, false,
                   false, false, true,
-                  true,  false, false]
-    imu0_remove_gravitational_acceleration: true
+                  false, false, false]
+    imu0_differential: false
+    imu0_queue_size: 20
+    imu0_remove_gravitational_acceleration: false

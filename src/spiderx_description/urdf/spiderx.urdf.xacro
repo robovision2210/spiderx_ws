@@ -27,6 +27,11 @@
   ${xacro.fatal("enable_control:=true requires controllers_file:=/absolute/path/to/controllers.yaml")}
 </xacro:if>
 
+<!-- navigation (M7): add the massless navigation frames base_footprint and imu_link and, with
+     sim_backend:=fortress, the simulated IMU (spiderx_fortress.gazebo.xacro). Default false:
+     the expanded description is byte-identical to the description without this argument. -->
+<xacro:arg name="navigation" default="false" />
+
 <xacro:include filename="$(find spiderx_description)/urdf/materials.xacro" />
 <xacro:if value="${sim_backend == 'classic'}">
   <xacro:include filename="$(find spiderx_description)/urdf/spiderx.trans" />
@@ -930,6 +935,41 @@
   <parent link="base_link"/>
   <child link="lidar_link"/>
 </joint>
+
+<xacro:if value="$(arg navigation)">
+  <!-- ==========================================================================
+       M7 navigation frames (navigation:=true only). Massless (no inertial), no geometry, fixed
+       joints: the mass model, the Gazebo links (fixed-joint lumping), the gait and the joint
+       chains are unchanged.
+
+       base_footprint: the REP-103 / REP-105 robot frame for odometry consumers, SLAM,
+       localization and Nav2. base_link is NOT REP-103 (+x = robot right, +y = robot front,
+       audit item T1), so base_footprint is yawed +90 deg about z: its +x is the robot's front
+       (base_link +y), +y its left (base_link -x), +z up. Origin: the centroid of the four
+       derived neutral foot tips (base_link x 0.051152, y -0.051836; the in-place turning centre
+       of the M5.5 turning gait) on their plane (z -0.054543). Derived from the URDF foot
+       meshes (leg_kinematics tips), not a measured ground contact.
+
+       imu_link: the simulated IMU (Fortress imu sensor). Axes aligned with base_link (no
+       rotation), at the CAD base_link centre of mass. A SIMULATION choice: no IMU hardware or
+       mount CAD exists.
+       ========================================================================== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0.051152 -0.051836 -0.054543" rpy="0 0 1.5707963267948966"/>
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+  </joint>
+
+  <link name="imu_link"/>
+
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="0.051 -0.045 0.0925" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+  </joint>
+</xacro:if>
 
 
 

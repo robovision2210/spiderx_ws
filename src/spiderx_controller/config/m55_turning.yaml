@@ -1,0 +1,17 @@
+# M5.5 in-place turning - OPT-IN: m55_locomotion_node --turning (launch: turning:=true).
+# SIMULATION DEVELOPMENT ONLY. Without --turning nothing reads this file and /cmd_vel angular.z
+# stays rejected (command_unsupported_yaw).
+#
+# Read by spiderx_controller/m55_locomotion.py (strict loader). Every other gait value - lift,
+# phase minimums, the static-margin design inset and threshold, the joint-speed bound, waypoint
+# and validation spacing, the spline tolerance - is m55_locomotion.yaml's gait section, unchanged:
+# each turning template passes the same m55_crawl validation as the crawl (IK, joint speed,
+# static margin, controller spline). The turn is about the centroid of the neutral foot tips.
+#
+# PROVISIONAL: chosen offline (Cloud, 2026-12-14) so that every level validates; no runtime
+# evidence yet.
+
+schema: spiderx.m55.turning/1
+status: provisional
+yaw_levels_rad: [0.1, 0.2, 0.3]    # body yaw per turning cycle; rate = yaw / (cycle + 9 x lead-in)
+yaw_deadband_rad_s: 0.0005         # |angular.z| below this = stop

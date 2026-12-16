@@ -3,7 +3,7 @@
 [![ROS2](https://img.shields.io/badge/ROS2-Humble-blue?logo=ros)](https://docs.ros.org/en/humble/)
 [![Gazebo](https://img.shields.io/badge/Gazebo-Fortress%20(Ignition%206)-orange)](https://gazebosim.org/docs/fortress)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04-E95420?logo=ubuntu)](https://releases.ubuntu.com/22.04/)
-[![Status](https://img.shields.io/badge/Locomotion-not%20yet%20implemented-lightgrey)](STATUS.md)
+[![Status](https://img.shields.io/badge/Locomotion%20%26%20Nav2-simulation%20only-yellow)](STATUS.md)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](src/spiderx_description/package.xml)
 [![GitHub](https://img.shields.io/badge/GitHub-robovision2210-black?logo=github)](https://github.com/robovision2210/spiderx_ws)
 
@@ -12,9 +12,12 @@
 > runs in **Gazebo Fortress** with a simulated 360° lidar on `/scan`, real joint states and a
 > complete TF tree, and has been verified on Ubuntu 22.04.
 >
-> The controller, mapping, localization and navigation packages are laid out and configured, but
-> locomotion is not implemented yet. **The robot does not stand, walk or navigate yet.**
-> See [STATUS.md](STATUS.md).
+> In **simulation only** (Cloud Gazebo), a statically stable crawl gait walks and turns in place.
+> Leg odometry with an EKF tracks it, slam_toolbox has mapped the test world, and Nav2 drove the
+> robot to two goals 0.25 m apart (2026-12-16;
+> [M7–M9 results](docs/M7_M9_SIMULATION_RESULTS.md)). **Nothing has run on hardware, no person has
+> operated the robot, and there is no balance controller.** The locomotion dispatch gate is off in
+> every pushed build. See [STATUS.md](STATUS.md).
 
 ---
 
@@ -120,7 +123,30 @@ The script completed (59 goals and 1 scripted cancel), but the frozen scorer rat
 - **The human step** ([operator package](docs/S4E_OPERATOR_PACKAGE.md)) needs the owner's own PC: a cloud session cannot carry real keystrokes.
 - **Not shown.** Human keyboard operation (no person has operated SpiderX through these tools), full S4 completion, unrestricted walking, hardware or navigation. Home-PC validation is pending.
 
-Demo GIFs of standing and walking will be added only once those capabilities exist
+**M7–M9: turning, odometry, SLAM, AMCL and Nav2 (simulation only, cloud, 2026-12-16).** The live
+runs (A, B and an aborted first attempt at B) ran from local enabling branches that were never
+pushed. The clone was restored to the disabled state and verified after each ([results](docs/M7_M9_SIMULATION_RESULTS.md),
+[evidence](docs/evidence/m7/README.md)).
+- **Run A: turning, odometry and SLAM.** The robot walked 8 cycles (60 mm each) and turned 6 cycles
+  in place (+0.2977 rad left, −0.2974 to −0.2975 rad right).
+  - **Odometry.** The EKF (leg odometry + simulated IMU) ended 2.4 mm and 0.0007 rad from ground
+    truth.
+  - **Map.** slam_toolbox mapped the world; 96 % of the occupied cells lie within 5 cm of a real
+    surface.
+- **Run B: AMCL and Nav2.** On run A's map, Nav2 drove the robot 0.25 m ahead to goal 1, turned it
+  1.19 rad left in place and walked it to goal 2. Nav2 reported both goals SUCCEEDED.
+  - **By ground truth** the robot was 7.6 cm and 9.1 cm from them, against an 8 cm tolerance, so
+    goal 2 counts as reached only by Nav2's estimate.
+  - **AMCL** stayed within 31 mm.
+- **Not shown.** Hardware, human operation, steering while walking (the gait turns only in place)
+  and speeds above 2.3 mm/s.
+
+| M9 run B: Nav2 drives SpiderX to two goals (simulation-only timelapse, 30× wall clock) |
+|---|
+| ![SpiderX walking to two Nav2 goals in Gazebo Fortress, simulation-only timelapse](media/m9_nav2/spiderx_nav2_two_goals_timelapse.gif) |
+
+Software-rendered on a cloud VM with no GPU ([details](media/m9_nav2/README.md)). Showcase media of
+standing and walking will be captured on a GPU machine, and on hardware once it exists
 ([media/README.md](media/README.md)).
 
 ---
@@ -142,10 +168,10 @@ Demo GIFs of standing and walking will be added only once those capabilities exi
 | Offline gait configuration and trajectory validation (M4.5) | ✅ Verified offline (cloud + local, M4.5): 6 YAML gaits checked against the URDF-derived IK, joint limits and a static-stability **approximation**. **Not** walking or hardware validation |
 | Protected one-cycle trot replay on a fixed base (M6.1 / M6.1-A) | 🟡 Implemented and verified offline/mock/isolated (Cloud): welded-base model, clearance analysis, read-only observer; **live dispatch disabled**; the one authorized Cloud attempt (2026-10-12) was refused before dispatch, with 0 goals ([Cloud report §11](docs/M61A_CLOUD_VERIFICATION.md)); readiness fixed at `61f3ffc` (§12); a second authorized cycle sent 1 goal, which was cancelled by a client tracking-reference defect, so not passed (§13); that defect is fixed at `b0d8e75` and rehearsed read-only without a goal (§14); a third authorized cycle **PASSED** in Cloud on the welded body: 1 goal, 0 cancels, 0.0085 rad, E1–E11 (§15). Not walking |
 | Continuous free-base crawl, locomotion state machine and keyboard teleop (M5.5) | 🟡 Implemented; **dispatch hard-disabled in every pushed build**. S2 (fixed base) and S3 (free base, level 0, forward, scripted keys) each ran once in Cloud Gazebo from a local, never-pushed enabling branch, and were accepted retrospectively under criteria revisions r1 and S3-r1 ([S3 adoption](docs/evidence/m55/s3_free_base_20261101T115002Z_adoption_s3r1/README.md)). S4a level-0 reverse-and-return validation passed in simulation using automated input through the keyboard-teleop path ([S4a evidence](docs/evidence/m55/s4a_live_20261101T153411Z/README.md)). S4b level-0 release, boundary reversal, home and lease-loss validation passed in simulation using automated keyboard-path input ([S4b evidence](docs/evidence/m55/s4b_live_20261102T092327Z/README.md)). S4c internal level 1 (40 mm stride, teleop label 2/3) passed one free-base forward/reverse simulation test, with incremental enabled and restore builds and a later fresh disabled build verified ([S4c evidence](docs/evidence/m55/s4c_l1_live_20261102T182303Z/README.md), [restoration follow-up](docs/evidence/m55/s4c_l1_live_20261102T182303Z_restore_followup_20261102T185957Z/README.md)). S4c internal level 2 (60 mm stride, teleop label 3/3) passed one free-base forward/reverse simulation test, with incremental enabled and restore builds that the owner authorized before the attempt ([level-2 shadow](docs/evidence/m55/s4c_l2_shadow_20261103T094244Z/README.md), [level-2 evidence](docs/evidence/m55/s4c_l2_live_20261103T111733Z/README.md)). S4d-M at internal level 2 (the 0.3 m run) passed one free-base simulation acceptance attempt on 2026-11-11, using automated keyboard-path input: 111 goals, zero cancels, M1–M16 PASS ([S4d-M evidence](docs/evidence/m55/s4d_live_20261111T052817Z/README.md)). S4d-E (the level-2 estop) passed one live simulation attempt on 2026-11-11, with E1–E12 PASS; the cancel came before measurable motion ([S4d-E evidence](docs/evidence/m55/s4d_e_live_20261111T113831Z/README.md)). S4e and human keyboard operation are **not validated**; the S4e offline tooling was prepared on 2026-11-19 and nothing was run ([M5.5](docs/M55_KEYBOARD_WALKING.md), [S4 plan](docs/S4_KEYBOARD_TELEOP_PLAN.md), [S4d plan](docs/S4D_ACCEPTANCE_PLAN.md)) |
-| Walking demonstrated in simulation | 🟡 Bounded crawl only: S3 bounded level-0 free-base crawl accepted retrospectively under criteria revision S3-r1 (six scripted cycles, ≈ 0.1201 m; frozen verdict INCONCLUSIVE preserved). S4a level-0 reverse-and-return validation passed in simulation using automated input through the keyboard-teleop path (−19.992 mm, +20.024 mm). S4b level-0 release, boundary reversal, home and lease-loss validation passed in simulation using automated keyboard-path input (12 goals, zero cancels). S4c internal level 1 (40 mm stride) passed one free-base forward/reverse simulation test (+40.052 mm, −39.967 mm; 18 goals, zero cancels; incremental enabled and restore builds). S4c internal level 2 (60 mm stride) passed one free-base forward/reverse simulation test (+60.015 mm, −59.959 mm; 18 goals, zero cancels; authorized incremental enabled and restore builds). S4d-M at internal level 2 passed one free-base simulation acceptance attempt: approximately 0.3 m forward and back (+0.30006 m and −0.29985 m measured), 111 goals, zero cancels, M1–M16 PASS (2026-11-11). S4d-E, the level-2 estop, passed one simulation attempt on 2026-11-11: one goal was canceled before measurable motion and the body held (E1–E12 PASS). Full S4 (S4e) and human keyboard operation are not validated |
-| Odometry | ⚪ Planned (never faked) |
-| SLAM / AMCL / Nav2 | 🟡 Configured, **blocked until locomotion and odometry exist** |
-| Autonomous navigation | ⛔ Blocked until locomotion and odometry exist |
+| Walking demonstrated in simulation | 🟡 Bounded crawl only: S3 bounded level-0 free-base crawl accepted retrospectively under criteria revision S3-r1 (six scripted cycles, ≈ 0.1201 m; frozen verdict INCONCLUSIVE preserved). S4a level-0 reverse-and-return validation passed in simulation using automated input through the keyboard-teleop path (−19.992 mm, +20.024 mm). S4b level-0 release, boundary reversal, home and lease-loss validation passed in simulation using automated keyboard-path input (12 goals, zero cancels). S4c internal level 1 (40 mm stride) passed one free-base forward/reverse simulation test (+40.052 mm, −39.967 mm; 18 goals, zero cancels; incremental enabled and restore builds). S4c internal level 2 (60 mm stride) passed one free-base forward/reverse simulation test (+60.015 mm, −59.959 mm; 18 goals, zero cancels; authorized incremental enabled and restore builds). S4d-M at internal level 2 passed one free-base simulation acceptance attempt: approximately 0.3 m forward and back (+0.30006 m and −0.29985 m measured), 111 goals, zero cancels, M1–M16 PASS (2026-11-11). S4d-E, the level-2 estop, passed one simulation attempt on 2026-11-11: one goal was canceled before measurable motion and the body held (E1–E12 PASS). M7–M9 runs A and B (2026-12-16): 13 walking and 10 in-place turning cycles under a script and under Nav2. Full S4 (S4e) and human keyboard operation are not validated |
+| Odometry (leg odometry + EKF) | ✅ Verified **in simulation only** (M7, cloud, 2026-12-16): the EKF ended 2.4 mm and 0.0007 rad from ground truth after 0.436 m and 1.83 rad of turning |
+| SLAM / AMCL / Nav2 | ✅ **Simulation only** (M8/M9, cloud, 2026-12-16): SLAM map of the test world; AMCL on it; Nav2 reported two goals SUCCEEDED (ground truth 7.6 cm and 9.1 cm from them, tolerance 8 cm). The hardware configs are placeholders (M10) |
+| Autonomous navigation | 🟡 **Simulation only**: two short Nav2 goals (M9). Not on hardware; the gait cannot steer while it walks |
 | Real hardware | 🟡 Lidar launch configured; actuators and IMU are future integration |
 
 Full breakdown with evidence: **[STATUS.md](STATUS.md)**
@@ -212,9 +238,9 @@ spiderx_ws/
     ├── spiderx_description/   # CAD URDF/xacro, meshes, Fortress world, bridge config, Classic legacy
     ├── spiderx_bringup/       # fortress.launch.py (simulation) · real_robot.launch.py (hardware) · RViz
     ├── spiderx_controller/    # leg/joint groups, neutral pose, soft limits, ros2_control scaffold, checker
-    ├── spiderx_localization/  # EKF + AMCL (configured, blocked)
-    ├── spiderx_mapping/       # SLAM Toolbox (configured, blocked)
-    ├── spiderx_navigation/    # Nav2 per-server configs + BT (configured, blocked)
+    ├── spiderx_localization/  # EKF + AMCL (simulation configs run in M7–M9; hardware blocked)
+    ├── spiderx_mapping/       # SLAM Toolbox (simulation config ran in M8; hardware blocked)
+    ├── spiderx_navigation/    # Nav2 configs + BTs (simulation ran in M9; hardware blocked)
     ├── spiderx_firmware/      # RPLidar launch + actuator/IMU interface templates (hardware only)
     └── spiderx_scripts/       # read_lidar, read_joint_states
 ```
@@ -419,8 +445,8 @@ Never run this for simulation. Servo and IMU integration are templates for now:
 ## ⚠️ Known Limitations
 
 - **No balance.** `fortress.launch.py` is passive, so the legs fold under gravity. `fortress_control.launch.py` (M1) holds the joint angles with stiff placeholder limits, and M2 only verifies that this simulated hold of the CAD neutral pose stays within thresholds. There is no balance or standing controller, and nothing here is validated on hardware.
-- **Nothing moves the robot.** Nothing consumes `/cmd_vel` and no odometry exists, so SLAM, AMCL and Nav2 cannot run usefully and are never auto-launched.
-- **Frame convention.** `base_link` faces **+y** (CAD convention, not REP-103). A REP-103 base frame is needed before Nav2.
+- **Locomotion is simulation-only and gated.** The M5.5 node acts on `/cmd_vel` only when its dispatch gate is enabled, which no pushed build does. SLAM, AMCL and Nav2 have run only in simulation, from local enabling branches (M7–M9), and the default launches never start them. The gait cannot steer while it walks.
+- **Frame convention.** `base_link` faces **+y** (CAD convention, not REP-103). `navigation:=true` adds the REP-103 frame `base_footprint` (M7), which the simulation Nav2 stack uses.
 - **Mass properties.** CAD masses use the default steel density; the servo effort/velocity limits in the URDF are placeholders.
 - **Speed.** The real-time factor was about 21–25 % on the first local test PC. Check the GPU driver.
 - **Headless mode.** `headless:=true` (EGL) has not been tested yet.
@@ -428,7 +454,7 @@ Never run this for simulation. Servo and IMU integration are templates for now:
 ## 🗺️ Roadmap
 
 **joint control ✅ (M1) → simulation posture hold ✅ (M2, sim only) → single-leg FK/IK ✅ (M3, sim only, front-left) → all-leg IK + static pose hold ✅ (M4, sim only) → offline gait analysis ✅ (M4.5, offline) → gait playback in simulation → `/cmd_vel` bridge →
-odometry → SLAM → Nav2 → real-hardware validation**
+odometry ✅ (M7, sim only) → SLAM ✅ (M8, sim only) → Nav2 ✅ (M9, sim only) → real-hardware validation**
 
 Nav2 comes last because it only decides where to go. It needs a robot that executes `/cmd_vel` and
 reports `/odom`. Milestones and acceptance tests:
@@ -444,7 +470,8 @@ These are listed in [media/README.md](media/README.md):
 - SpiderX close-up
 - `/scan` in RViz
 - TF tree (`ros2 run tf2_tools view_frames`)
-- Future: standing and walking clips, once implemented
+- Done: a simulation-only Nav2 timelapse ([media/m9_nav2/](media/m9_nav2/README.md))
+- Future: GPU-rendered and hardware clips of standing and walking
 
 ---
 
@@ -469,7 +496,7 @@ These are listed in [media/README.md](media/README.md):
 
 - **ROS 2 Humble**: [ROS 2](https://docs.ros.org/en/humble/), `robot_state_publisher`, `xacro`, `rviz2`
 - **Gazebo Fortress** and `ros_gz` (`ros_gz_sim`, `ros_gz_bridge`): [gazebosim.org](https://gazebosim.org/)
-- **Nav2**, **SLAM Toolbox** and **robot_localization**, used by the (blocked) navigation stack
+- **Nav2**, **SLAM Toolbox** and **robot_localization**, used by the navigation stack (simulation only so far)
 - **Slamtec `rplidar_ros`**: RPLidar A1 driver (BSD license), used as a binary dependency (`ros-humble-rplidar-ros`)
 - **fusion2urdf**: CAD → URDF export of the SpiderX model
 - Workspace layout adapted from [mechaprime_ws](https://github.com/robovision2210/mechaprime_ws)

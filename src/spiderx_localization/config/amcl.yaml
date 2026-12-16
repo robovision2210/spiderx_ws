@@ -1,4 +1,7 @@
-# Nav2 AMCL for SpiderX. CONFIGURED BUT BLOCKED (see STATUS.md).
+# Nav2 AMCL for SpiderX. CONFIGURED BUT BLOCKED FOR HARDWARE (see STATUS.md).
+# In SIMULATION, AMCL runs with config/amcl_sim.yaml (spiderx_bringup
+# fortress_m9_navigation.launch.py; docs/M7_M9_SIMULATION_RESULTS.md). The text below describes the
+# hardware case.
 #
 # Uses the real /scan (lidar_link) and URDF frames. AMCL needs odom -> dummy_link from real
 # odometry, which does not exist yet.

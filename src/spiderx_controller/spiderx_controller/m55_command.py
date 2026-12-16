@@ -17,6 +17,13 @@ silently executed as something else. A requested speed maps to the fastest valid
 does not exceed it (never faster than asked); below the deadband, or below the slowest level, it
 means "stop".
 
+In-place turning (opt-in: a CommandMapper given yaw_rates_rad_s, i.e. the locomotion node started
+with --turning): a PURE yaw command (|linear.x| <= unsupported_tol) maps the same way to the
+validated turning levels (family TURN; direction +1 = counter-clockwise, angular.z > 0). A
+command with both linear.x and angular.z is REJECTED (command_combined_unsupported): the gait
+cannot walk and turn at once, and the node never picks one for the caller. Without
+yaw_rates_rad_s the mapping is exactly the one above.
+
 Lease (operator intent must be renewed): a valid command renews the lease at its RECEIPT time
 (monotonic; Twist has no stamp). If no valid command arrives for lease_s the intent is
 'lease_expired' and the session must stop - the last non-zero command is never kept alive.
@@ -28,12 +35,14 @@ import collections
 import math
 
 FORWARD, REVERSE, STOPPED = 1, -1, 0
+WALK, TURN = 'walk', 'turn'          # gait families (TURN only with yaw_rates_rad_s)
 
 # rejection codes (each counted separately)
 NONFINITE = 'command_nonfinite'
 UNSUPPORTED_LATERAL = 'command_unsupported_lateral'
 UNSUPPORTED_YAW = 'command_unsupported_yaw'
 UNSUPPORTED_OTHER = 'command_unsupported_axis'
+COMBINED = 'command_combined_unsupported'
 RATE_EXCEEDED = 'command_rate_exceeded'
 
 
@@ -49,10 +58,11 @@ def base_to_rep103(bx, by):
 @dataclass(frozen=True)
 class Intent:
     """The validated operator request: direction and speed level index (or stop)."""
-    direction: int                 # FORWARD, REVERSE or STOPPED
+    direction: int                 # FORWARD, REVERSE or STOPPED (TURN: +1 CCW, -1 CW)
     level: int = None              # index into the validated speed levels (None when stopped)
-    requested_m_s: float = 0.0     # |forward speed| asked for
-    granted_m_s: float = 0.0       # speed of the chosen level
+    requested_m_s: float = 0.0     # |forward speed| asked for (TURN: |yaw rate|, rad/s)
+    granted_m_s: float = 0.0       # speed of the chosen level (TURN: rad/s)
+    family: str = WALK             # WALK, or TURN (only with yaw_rates_rad_s)
 
     @property
     def moving(self):
@@ -65,7 +75,8 @@ STOP = Intent(STOPPED)
 class CommandMapper:
     """Maps one Twist-like command to an Intent, or rejects it with a code."""
 
-    def __init__(self, level_speeds_m_s, deadband_m_s, unsupported_tol):
+    def __init__(self, level_speeds_m_s, deadband_m_s, unsupported_tol, yaw_rates_rad_s=None,
+                 yaw_deadband_rad_s=None):
         speeds = list(level_speeds_m_s)
         if not speeds or any(not (math.isfinite(s) and s > 0) for s in speeds) or \
                 any(b <= a for a, b in zip(speeds, speeds[1:])):
@@ -73,6 +84,20 @@ class CommandMapper:
         self.speeds = speeds
         self.deadband = float(deadband_m_s)
         self.tol = float(unsupported_tol)
+        self.yaw_rates = None
+        self.yaw_deadband = None
+        if yaw_rates_rad_s is not None:
+            rates = list(yaw_rates_rad_s)
+            if not rates or any(not (math.isfinite(r) and r > 0) for r in rates) or \
+                    any(b <= a for a, b in zip(rates, rates[1:])):
+                raise ValueError('yaw rates must be positive, finite and strictly increasing')
+            yd = yaw_deadband_rad_s
+            if not (isinstance(yd, (int, float)) and math.isfinite(yd) and 0 < yd < rates[0]):
+                raise ValueError('yaw_deadband_rad_s must be > 0 and below the slowest yaw rate')
+            if yd <= self.tol:
+                raise ValueError('yaw_deadband_rad_s must exceed unsupported_tol')
+            self.yaw_rates = rates
+            self.yaw_deadband = float(yd)
 
     def map(self, linear, angular):
         """(Intent or None, rejection code or None). linear/angular: (x, y, z) tuples."""
@@ -84,10 +109,22 @@ class CommandMapper:
         wx, wy, wz = angular
         if abs(vy) > self.tol:
             return None, UNSUPPORTED_LATERAL
-        if abs(wz) > self.tol:
-            return None, UNSUPPORTED_YAW
+        if self.yaw_rates is None:
+            if abs(wz) > self.tol:
+                return None, UNSUPPORTED_YAW
+        elif abs(wz) > self.tol and abs(vx) > self.tol:
+            return None, COMBINED
         if abs(vz) > self.tol or abs(wx) > self.tol or abs(wy) > self.tol:
             return None, UNSUPPORTED_OTHER
+        if self.yaw_rates is not None and abs(wz) > self.tol:
+            rate = abs(wz)
+            if rate < self.yaw_deadband:
+                return STOP, None
+            allowed = [i for i, r in enumerate(self.yaw_rates) if r <= rate + 1e-12]
+            if not allowed:
+                return Intent(STOPPED, None, rate, 0.0, TURN), None
+            i = allowed[-1]
+            return Intent(FORWARD if wz > 0 else REVERSE, i, rate, self.yaw_rates[i], TURN), None
         speed = abs(vx)
         if speed < self.deadband:
             return STOP, None
@@ -174,4 +211,4 @@ class CommandLease:
 
 __all__ = ['FORWARD', 'REVERSE', 'STOPPED', 'Intent', 'STOP', 'CommandMapper', 'CommandLease',
            'rep103_to_base', 'base_to_rep103', 'NONFINITE', 'UNSUPPORTED_LATERAL',
-           'UNSUPPORTED_YAW', 'UNSUPPORTED_OTHER', 'RATE_EXCEEDED']
+           'UNSUPPORTED_YAW', 'UNSUPPORTED_OTHER', 'RATE_EXCEEDED', 'COMBINED', 'WALK', 'TURN']

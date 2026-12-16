@@ -169,27 +169,40 @@ Renamed from "M5 – `/cmd_vel` → gait bridge" by owner decision D1 (see [M5 p
 - [x] Keyboard teleop `m55_teleop_keyboard` (Cloud: logic and isolated domain; not yet on a real terminal)
 - [ ] Phase 1: shadow keyboard session on the owner's PC (no motion)
 - [ ] Phases 2–4: fixed-base crawl, bounded free-base crawl, keyboard walking (separate enabling change and approval)
-- [ ] Turning and sideways motion (vy, ωz): needs a validated turning gait
+- [x] Turning (ωz), simulation only: an opt-in in-place turning gait (`--turning`), 0.1/0.2/0.3 rad per cycle; in Cloud Gazebo +0.2976 to +0.2977 rad (left) and −0.2974 to −0.2975 rad (right) per 0.3 rad cycle ([M7–M9 results](M7_M9_SIMULATION_RESULTS.md), run A). The keyboard teleop still rejects turning keys
+- [ ] Sideways motion (vy): needs a validated sideways gait
 
-## M7 – Odometry and state estimation (future work)
+## M7 – Odometry and state estimation ✅ simulation only (Cloud, 2026-12-16)
 
-Formerly "M6 – Odometry". Not implemented and not scheduled.
+Formerly "M6 – Odometry". Done in Cloud Gazebo only, from a local enabling branch ([results](M7_M9_SIMULATION_RESULTS.md), run A); no hardware.
 
+- [x] Leg odometry publishes `/spiderx/leg_odometry` (joint angles and forward kinematics only)
+- [x] The EKF (`spiderx_localization` `ekf.yaml`) fuses it with the simulated IMU (no bias) and publishes `odom → dummy_link`
+- [x] Drift is measured against Gazebo ground truth: EKF 2.4 mm and 0.0007 rad at the end of 0.436 m and 1.83 rad of turning (leg odometry alone: 2.5 mm, 0.0086 rad)
+- [x] Add a REP-103 base frame (x forward) for Nav2: `base_footprint` at the foot-tip centroid (`navigation:=true`; the default description is unchanged)
 
-- [ ] Leg odometry publishes `/spiderx/leg_odometry`
-- [ ] The EKF (`spiderx_localization`) fuses it with the IMU and publishes `odom → dummy_link`
-- [ ] Drift is measured against Gazebo ground truth
-- [ ] Add a REP-103 base frame (x forward) for Nav2
+## M8 – SLAM and localization (formerly M7) ✅ simulation only (Cloud, 2026-12-16)
 
-## M8 – SLAM and localization (formerly M7)
+Done in Cloud Gazebo only, from local enabling branches ([results](M7_M9_SIMULATION_RESULTS.md),
+runs A and B); no hardware. The hardware launches (`spiderx_mapping slam.launch.py`,
+`spiderx_localization global_localization.launch.py`) stay placeholders for M10.
 
-- [ ] `spiderx_mapping slam.launch.py` builds a map of `spiderx_fortress.sdf`
-- [ ] AMCL localizes on that map
+- [x] A map of `spiderx_fortress.sdf`. slam_toolbox built it while the robot walked and turned
+  (run A), through the simulation launch `spiderx_bringup fortress_m8_slam.launch.py`. 96 % of
+  the occupied cells lie within one cell (5 cm) of a real surface
+- [x] AMCL localizes on that map (`amcl_sim.yaml`, run B): within 4.5 mm while the robot walked,
+  and up to 31 mm after a turn in place
 
-## M9 – Nav2 (formerly M8)
+## M9 – Nav2 (formerly M8) ✅ simulation only (Cloud, 2026-12-16)
 
-- [ ] Replace the velocity placeholders with gait-measured limits
-- [ ] Reach a goal in simulation
+- [x] Velocity limits from the gait, for simulation. `nav2_sim.yaml` uses the gait's levels
+  (2.34 mm/s, 0.0129 rad/s), which runs A and B measured in physics. The hardware placeholders
+  (`spiderx_navigation config/controller_server.yaml` and the others) stay for M10
+- [x] Reach a goal in simulation (run B; position tolerance 0.08 m, heading not enforced).
+  Goal 1, 0.25 m ahead: Nav2 reported SUCCEEDED, and ground truth puts the robot 7.6 cm away.
+  Goal 2, after a 1.19 rad turn in place: Nav2 reported SUCCEEDED, but ground truth puts the
+  robot 9.1 cm away ([timelapse](../media/m9_nav2/README.md))
+- [ ] Steering while walking: the gait turns only in place, in whole cycles
 
 ## M10 – Real hardware (formerly M9)
 

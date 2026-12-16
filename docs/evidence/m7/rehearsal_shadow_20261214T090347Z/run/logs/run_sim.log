@@ -1,0 +1,5 @@
+[run_sim 09:03:50] display :77 pid 16044; launch fortress_m8_slam.launch.py  pid/pgid 16048
+[run_sim 09:15:02] driver exit 0
+[run_sim 09:15:02] SIGINT to the launch process group
+[run_sim 09:15:03] launch process group gone
+[run_sim 09:15:03] SIGTERM to Xvfb 16044

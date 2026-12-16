@@ -27,6 +27,20 @@
 
   <!-- launch/real_robot.launch.py (real robot only, never started in simulation) -->
   <exec_depend>spiderx_firmware</exec_depend>
+  <!-- M7-M9 simulation: odometry, SLAM, localization and navigation -->
+  <exec_depend>spiderx_localization</exec_depend>
+  <exec_depend>spiderx_mapping</exec_depend>
+  <exec_depend>spiderx_navigation</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>nav2_controller</exec_depend>
+  <exec_depend>nav2_planner</exec_depend>
+  <exec_depend>nav2_bt_navigator</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>nav2_regulated_pure_pursuit_controller</exec_depend>
+  <exec_depend>nav2_navfn_planner</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

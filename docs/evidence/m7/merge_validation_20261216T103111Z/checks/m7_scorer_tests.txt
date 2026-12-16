@@ -1,0 +1,10 @@
+== scripts/m7 (pytest) 2026-12-16T10:44:12Z at d94dd34230c5f1916cc32adcd7230088eee21ddc, fresh installation /root/spiderx_m7_fresh_20261216T103111Z/install sourced
+
+scripts/m7/test_score_m7.py::test_pose_algebra PASSED                    [ 16%]
+scripts/m7/test_score_m7.py::test_exact_odometry_has_no_drift_whatever_its_frame PASSED [ 33%]
+scripts/m7/test_score_m7.py::test_a_scale_error_shows_as_drift_and_per_cycle PASSED [ 50%]
+scripts/m7/test_score_m7.py::test_world_surface_distance PASSED          [ 66%]
+scripts/m7/test_score_m7.py::test_map_cells_on_the_walls_score_zero PASSED [ 83%]
+scripts/m7/test_score_m7.py::test_the_gzipped_evidence_scores_the_same PASSED [100%]
+
+============================== 6 passed in 0.11s ===============================

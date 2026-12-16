@@ -42,6 +42,20 @@ This capture was taken during the one authorized S2 Phase C attempt. It shows th
 - **Owner decision (2026-10-31):** S2 fixed-base validation accepted retrospectively under criteria revision r1. Not walking, contact or balance validation. The frozen verdict above stays FAIL.
 - **Limitations:** the image was taken before any motion, and a static screenshot does not prove that a trajectory or cycle completed. A second capture, after the script, differs by 12 pixels at this distance, so it is not published. The rendering is software-only, not showcase quality.
 
+## M9 Nav2 run B (cloud, 2026-12-16): simulation only
+
+A timelapse of SpiderX walking to two Nav2 goals in Gazebo Fortress. It was recorded from the
+Gazebo GUI on Xvfb with Mesa software rendering and no GPU; details in
+[`m9_nav2/README.md`](m9_nav2/README.md).
+
+| File | What it shows |
+|---|---|
+| `m9_nav2/spiderx_nav2_two_goals_timelapse.gif` | 640 px, 23 s (30× wall clock). Nav2 + AMCL on the run-A SLAM map: the robot walks 0.25 m to goal 1, turns left in place and walks to goal 2 |
+| `m9_nav2/spiderx_nav2_two_goals_timelapse.mp4` | The same at 800 px, 43 s (15× wall clock) |
+
+*Simulation-only timelapse; not hardware, human operation or real-time speed. Nav2 reported both
+goals SUCCEEDED; by ground truth the robot was 7.6 cm and 9.1 cm from them (tolerance 8 cm).*
+
 ## Showcase media to capture locally (placeholder)
 
 Capture these on an Ubuntu 22.04 machine with a GPU, then add them here and reference them
@@ -55,7 +69,7 @@ from the top-level `README.md`.
 | 4 | `spiderx_lidar_rays.gif` (5–10 s) | In Gazebo, open ⋮ → *Visualize Lidar*, choose topic `/spiderx/scan`, and record the rays around the robot, for example with Peek or SimpleScreenRecorder. |
 | 5 | `spiderx_terminal_checks.png` | A terminal showing `ros2 topic list`, `ros2 topic hz /scan` and `ros2 run tf2_ros tf2_echo base_link lidar_link`. |
 | 6 | `spiderx_tf_tree.png` | Run `ros2 run tf2_tools view_frames` while the simulation runs, then convert the resulting PDF (`frames_*.pdf`) to PNG. |
-| 7 | *(future)* `spiderx_standing.gif`, `spiderx_walking.gif` | **Only after** the standing controller and gait exist and pass their roadmap tests. |
+| 7 | *(future)* `spiderx_standing.gif`, `spiderx_walking.gif` | **Only after** a standing controller exists and the gait passes its roadmap tests (a GPU capture would replace the software-rendered M9 timelapse above). |
 
 Keep individual files under about 2 MB. Scale the GIF to 800 px wide or less.
 

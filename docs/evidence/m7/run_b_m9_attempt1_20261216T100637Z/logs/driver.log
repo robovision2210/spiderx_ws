@@ -1,0 +1,4 @@
+usage: m7_run.py [-h] --mode {drive,nav} --out OUT [--save-map] [--goal GOAL]
+                 [--plan PLAN] [--level LEVEL] [--max-travel-m MAX_TRAVEL_M]
+                 [--wall-cap-s WALL_CAP_S]
+m7_run.py: error: argument --goal: expected one argument

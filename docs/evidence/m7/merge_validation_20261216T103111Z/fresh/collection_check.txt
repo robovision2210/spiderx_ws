@@ -1,0 +1,10 @@
+workspace /root/spiderx_m7_fresh_20261216T103111Z; run start 1797417073.0
+spiderx_bringup: 0 registered CTest targets
+spiderx_controller: 54 registered CTest targets, 54 CTest entries, 2031 xunit testcases, failures+errors 0; missing result none; not passed none; stale none -> PASS
+spiderx_description: 0 registered CTest targets
+spiderx_firmware: 0 registered CTest targets
+spiderx_localization: 0 registered CTest targets
+spiderx_mapping: 0 registered CTest targets
+spiderx_navigation: 0 registered CTest targets
+xunit testcases 2031 + CTest entries 54 = 2085; colcon test-result: ('2085', '0', '0', '0')
+COLLECTION VERDICT: PASS

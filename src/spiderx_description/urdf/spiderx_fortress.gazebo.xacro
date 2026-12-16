@@ -58,6 +58,39 @@
     </sensor>
   </gazebo>
 
+  <xacro:if value="$(arg navigation)">
+    <!-- M7 (navigation:=true only): a simulated IMU on imu_link (spiderx.urdf.xacro), published
+         on /spiderx/imu (gz.msgs.IMU) and bridged to /imu/data (sensor_msgs/msg/Imu) by
+         spiderx_bringup/launch/fortress_m7_odometry.launch.py. 100 Hz; white Gaussian noise
+         typical of a MEMS gyro (0.0009 rad/s) and accelerometer (0.02 m/s^2); NO bias, so a real
+         IMU's bias and drift are NOT represented. The Imu system that updates it is loaded with
+         the model, so the world file is unchanged. Simulation only: no IMU hardware exists. -->
+    <gazebo reference="imu_link">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <visualize>false</visualize>
+        <topic>/spiderx/imu</topic>
+        <ignition_frame_id>imu_link</ignition_frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0009</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0009</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0009</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </gazebo>
+    <gazebo>
+      <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+    </gazebo>
+  </xacro:if>
+
   <!-- enable_control:=true (M1) omits this system, because joint_state_broadcaster
        (gz_ros2_control) publishes /joint_states instead. Exactly one publisher either way. -->
   <xacro:unless value="$(arg enable_control)">

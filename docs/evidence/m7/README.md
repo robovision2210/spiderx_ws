@@ -1,0 +1,18 @@
+# M7–M9 simulation runs: preserved evidence
+
+Cloud Gazebo Fortress, `spiderx_fortress.sdf`. **Simulation only.** The live runs ran from local
+enabling branches that were never pushed; after each one the clone was restored to the disabled
+state and verified (`scripts/m61_restore_and_verify_disabled.sh`). The results are summarized in
+[`docs/M7_M9_SIMULATION_RESULTS.md`](../../M7_M9_SIMULATION_RESULTS.md).
+
+| Folder | What ran | Result |
+|---|---|---|
+| [`rehearsal_shadow_20261214T090347Z/`](rehearsal_shadow_20261214T090347Z/README.md) | M8 session, disabled build (shadow), short plan | complete, exit 0, nothing dispatched |
+| [`run_a_m8_live_20261216T094809Z/`](run_a_m8_live_20261216T094809Z/README.md) | Run A: M7 odometry + M8 SLAM, 8 walking and 6 turning cycles | complete, exit 0; map saved; restored and verified |
+| [`run_b_m9_attempt1_20261216T100637Z/`](run_b_m9_attempt1_20261216T100637Z/README.md) | Run B, attempt 1: M9 Nav2 | aborted at the driver's argument parsing, no motion; restored and verified |
+| [`run_b_m9_live_20261216T100834Z/`](run_b_m9_live_20261216T100834Z/README.md) | Run B: M8 AMCL + M9 Nav2 on run A's map, two goals 0.25 m apart | complete, exit 0; Nav2 SUCCEEDED on both goals (ground truth 7.6 cm and 9.1 cm from them, tolerance 8 cm); restored and verified |
+| [`merge_validation_20261216T103111Z/`](merge_validation_20261216T103111Z/README.md) | No simulation: fresh disabled build and full suite of the branch after merging `main` (`d94dd34`) | PASS: 2085 colcon tests (0 errors, 0 failures, 0 skipped); direct suites 2, 48 (the 3 known `S2_BAG` skips), 86 and 378 OK; gates `False`; both `--live` refused (exit 3); library fingerprints unchanged |
+
+Each folder's `SHA256SUMS` covers its files. `run/` folders are the output of
+`scripts/m7/collect_evidence.sh`; the gzipped streams are JSON Lines, one record per message,
+and `scripts/m7/score_m7.py` reads them directly.
