@@ -1,0 +1,5 @@
+[run_sim 09:48:09] display :77 pid 1813; launch fortress_m8_slam.launch.py evidence_dir:=/root/spiderx_live_20261214T090627Z/run_a_m8/node pid/pgid 1817
+[run_sim 10:03:04] driver exit 0
+[run_sim 10:03:04] SIGINT to the launch process group
+[run_sim 10:03:06] launch process group gone
+[run_sim 10:03:06] SIGTERM to Xvfb 1813

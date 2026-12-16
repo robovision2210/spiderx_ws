@@ -1,0 +1,231 @@
+{
+ "cycles": [
+  {
+   "direction": 1,
+   "ekf": {
+    "forward_m": 3.421288458067134e-05,
+    "left_m": -3.4647200698484154e-05,
+    "yaw_rad": 0.0006686209803059562
+   },
+   "family": "walk",
+   "gt": {
+    "forward_m": -4.4711272184638773e-10,
+    "left_m": -1.0626161178281837e-15,
+    "yaw_rad": 2.3314683517128287e-14
+   },
+   "leg_odometry": {
+    "forward_m": 3.7404801478402305e-13,
+    "left_m": 1.2817014457325244e-15,
+    "yaw_rad": -1.7763568394002505e-15
+   },
+   "t_end": 42.67,
+   "t_start": 16.78
+  },
+  {
+   "direction": 1,
+   "ekf": {
+    "forward_m": -9.457354061374879e-06,
+    "left_m": 9.585589372928815e-06,
+    "yaw_rad": -0.00018490460279352305
+   },
+   "family": "turn",
+   "gt": {
+    "forward_m": -3.3499378965240467e-10,
+    "left_m": -9.920616251272128e-16,
+    "yaw_rad": 2.1094237467877974e-14
+   },
+   "leg_odometry": {
+    "forward_m": -3.763864220296398e-13,
+    "left_m": 1.1826833064329342e-15,
+    "yaw_rad": -1.3322676295501878e-15
+   },
+   "t_end": 66.12,
+   "t_start": 42.67
+  },
+  {
+   "direction": 1,
+   "ekf": {
+    "forward_m": -5.4616943231382276e-05,
+    "left_m": 5.54064418114404e-05,
+    "yaw_rad": -0.0010683166611120676
+   },
+   "family": "walk",
+   "gt": {
+    "forward_m": -4.1293834324163115e-10,
+    "left_m": -1.119874547262026e-15,
+    "yaw_rad": 2.3314683517128287e-14
+   },
+   "leg_odometry": {
+    "forward_m": -1.304512053934559e-15,
+    "left_m": 1.2315850776959803e-15,
+    "yaw_rad": -1.5543122344752192e-15
+   },
+   "t_end": 91.79,
+   "t_start": 66.12
+  },
+  {
+   "direction": -1,
+   "ekf": {
+    "forward_m": -2.5562340198910516e-05,
+    "left_m": 2.591711040202881e-05,
+    "yaw_rad": -0.0004998595777259142
+   },
+   "family": "turn",
+   "gt": {
+    "forward_m": -4.0062915485084005e-10,
+    "left_m": -9.729935689969446e-16,
+    "yaw_rad": 2.1094237467877974e-14
+   },
+   "leg_odometry": {
+    "forward_m": -1.0269562977782698e-15,
+    "left_m": 1.130199066712805e-15,
+    "yaw_rad": -1.3322676295501878e-15
+   },
+   "t_end": 115.27,
+   "t_start": 91.79
+  },
+  {
+   "direction": 1,
+   "ekf": {
+    "forward_m": 2.047350772681894e-05,
+    "left_m": -2.073897621805928e-05,
+    "yaw_rad": 0.00040016730374059506
+   },
+   "family": "walk",
+   "gt": {
+    "forward_m": -3.8984881295389684e-10,
+    "left_m": -3.791610047575131e-16,
+    "yaw_rad": 2.3092638912203256e-14
+   },
+   "leg_odometry": {
+    "forward_m": -1.3114509478384662e-15,
+    "left_m": 1.2207342013988906e-15,
+    "yaw_rad": -1.3322676295501878e-15
+   },
+   "t_end": 140.93,
+   "t_start": 115.27
+  }
+ ],
+ "done": [
+  0,
+  "complete"
+ ],
+ "drift": {
+  "ekf": {
+   "alignment_world_from_frame": [
+    4.0249331645370034e-12,
+    -8.578803477765149e-09,
+    -0.00023557946197549917
+   ],
+   "available": true,
+   "final_position_error_m": 4.983229205858003e-05,
+   "final_position_error_per_path_length": 686.305893428604,
+   "final_t": 140.93,
+   "final_yaw_error_rad": -0.0006842925576968639,
+   "max_abs_yaw_error_rad": 0.0011849958311982434,
+   "max_position_error_m": 8.629630474692351e-05,
+   "samples": 3725
+  },
+  "leg_odometry": {
+   "alignment_world_from_frame": [
+    4.2602379957124015e-12,
+    -8.603490598168642e-09,
+    1.074007549561884e-11
+   ],
+   "available": true,
+   "final_position_error_m": 1.9855168412467394e-09,
+   "final_position_error_per_path_length": 0.02734515819676733,
+   "final_t": 140.92,
+   "final_yaw_error_rad": -1.192379528447418e-13,
+   "max_abs_yaw_error_rad": 1.192379528447418e-13,
+   "max_position_error_m": 1.9929925141085296e-09,
+   "samples": 2483
+  },
+  "slam": {
+   "alignment_world_from_frame": [
+    4.0249331645370034e-12,
+    -8.578803484704043e-09,
+    -0.00023557946197549917
+   ],
+   "available": true,
+   "final_position_error_m": 4.885637746237753e-05,
+   "final_position_error_per_path_length": 672.8652927420167,
+   "final_t": 140.89,
+   "final_yaw_error_rad": -0.0006708917606523812,
+   "max_abs_yaw_error_rad": 0.0011842545439020302,
+   "max_position_error_m": 8.62423671919995e-05,
+   "samples": 1098
+  }
+ },
+ "ground_truth_motion": {
+  "abs_yaw_turned_rad": 1.1191048088221578e-13,
+  "end": [
+   0.05115200000483746,
+   -0.05183601075098952,
+   1.5707963267739202
+  ],
+  "net_displacement_m": 1.985522822550317e-09,
+  "net_in_start_frame": [
+   -1.9855228225451604e-09,
+   -4.525156618336916e-15,
+   1.1191048088221578e-13
+  ],
+  "path_length_m": 7.260944796733565e-08,
+  "start": [
+   0.051152000004832936,
+   -0.0518360087654667,
+   1.5707963267738083
+  ],
+  "t_end": 140.91,
+  "t_start": 16.79
+ },
+ "label": "SIMULATION ONLY: Gazebo ground truth is the reference; not hardware",
+ "map": {
+  "available": true,
+  "cells": {
+   "free": 1521,
+   "occupied": 25,
+   "unknown": 13216
+  },
+  "dir": "/root/spiderx_m7_rehearsal_20261214T090347Z/driver",
+  "height": 121,
+  "map_server_reloads_unknown_as": "free",
+  "mode": "trinary",
+  "occupied_to_world_surface_m": {
+   "max": 1.8052697716373063,
+   "median": 0.02666651704659373,
+   "p95": 0.10794121428918435,
+   "within_one_cell": 0.8,
+   "within_two_cells": 0.92
+  },
+  "origin": [
+   -3.03,
+   -3.02,
+   0.0
+  ],
+  "resolution_m": 0.05,
+  "thresholds": {
+   "free": 0.25,
+   "occupied": 0.65
+  },
+  "width": 122
+ },
+ "map_alignment_source": "this run, at the arm time",
+ "map_png": "/tmp/claude-0/s/222419977581/scratchpad/rehearsal_map2.png",
+ "mode": "drive",
+ "run": "/root/spiderx_m7_rehearsal_20261214T090347Z/driver",
+ "samples": {
+  "ekf": 4395,
+  "gt": 2795,
+  "leg_odom": 2929,
+  "map_fp": 1288
+ },
+ "schema": "spiderx.m7.score/1",
+ "t_arm": 16.78,
+ "t_end": 140.955,
+ "world_from_map": [
+  4.0249331645370034e-12,
+  -8.578803484704043e-09,
+  -0.00023557946197549917
+ ]
+}
