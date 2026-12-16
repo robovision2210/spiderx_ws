@@ -1,5 +1,7 @@
-# CONFIGURED BUT BLOCKED (see STATUS.md): Nav2 needs a /cmd_vel consumer (gait controller)
-# and odom -> dummy_link from real odometry. Neither exists yet.
+# CONFIGURED BUT BLOCKED FOR HARDWARE (see STATUS.md): on the robot, Nav2 needs a /cmd_vel
+# consumer (gait controller) and odom -> dummy_link from real odometry; neither exists on
+# hardware yet (M10). In SIMULATION, Nav2 runs with config/nav2_sim.yaml instead
+# (spiderx_bringup fortress_m9_navigation.launch.py; docs/M7_M9_SIMULATION_RESULTS.md).
 # Frames: base_link from the URDF. NOTE: base_link +y is the robot front (CAD convention, audit
 # item T1). Nav2 controllers assume +x forward, so a REP-103 base frame must be added before the
 # controller can be used (docs/SPIDERX_DEVELOPMENT_ROADMAP.md).

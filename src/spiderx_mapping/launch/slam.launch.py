@@ -1,4 +1,6 @@
-"""SLAM Toolbox mapping for SpiderX. CONFIGURED BUT BLOCKED - not started by any other launch.
+"""SLAM Toolbox mapping for SpiderX. CONFIGURED BUT BLOCKED FOR HARDWARE - not started by any other
+launch. In SIMULATION, use spiderx_bringup fortress_m8_slam.launch.py (slam_toolbox_sim.yaml;
+docs/M7_M9_SIMULATION_RESULTS.md); the text below describes the hardware case.
 
     ros2 launch spiderx_mapping slam.launch.py
 
@@ -26,8 +28,9 @@ def generate_launch_description():
             default_value=os.path.join(get_package_share_directory('spiderx_mapping'),
                                        'config', 'slam_toolbox.yaml'),
             description='Full path to the SLAM Toolbox parameter file'),
-        LogInfo(msg='[spiderx_mapping] BLOCKED: SLAM needs odom -> dummy_link from real '
-                    'odometry. SpiderX has no locomotion/odometry yet (see STATUS.md).'),
+        LogInfo(msg='[spiderx_mapping] BLOCKED for hardware: SLAM needs odom -> dummy_link from '
+                    'real odometry (see STATUS.md). In simulation use spiderx_bringup '
+                    'fortress_m8_slam.launch.py.'),
         Node(
             package='nav2_map_server',
             executable='map_saver_server',

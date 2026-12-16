@@ -1,4 +1,7 @@
-# SLAM Toolbox configuration for SpiderX. CONFIGURED BUT BLOCKED (see STATUS.md).
+# SLAM Toolbox configuration for SpiderX. CONFIGURED BUT BLOCKED FOR HARDWARE (see STATUS.md).
+# In SIMULATION, mapping runs with config/slam_toolbox_sim.yaml (spiderx_bringup
+# fortress_m8_slam.launch.py; docs/M7_M9_SIMULATION_RESULTS.md). The text below describes the
+# hardware case.
 #
 # Frames and topic are the real SpiderX ones: /scan (sensor_msgs/LaserScan, frame lidar_link),
 # base_link from the URDF. SLAM additionally needs an odom -> dummy_link transform (dummy_link is
