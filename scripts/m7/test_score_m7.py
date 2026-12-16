@@ -120,3 +120,16 @@ def test_map_cells_on_the_walls_score_zero(tmp_path):
     assert out['occupied_to_world_surface_m']['within_one_cell'] == 1.0
     shifted = sc.map_score(run, (0.0, -0.2, 0.0))          # a wrong alignment shows
     assert shifted['occupied_to_world_surface_m']['median'] > 0.15
+
+
+def test_the_gzipped_evidence_scores_the_same(tmp_path):
+    import gzip
+    run = _synthetic_run(tmp_path, scale=0.98)
+    plain = sc.score(run)
+    for name in ('gt', 'leg_odom', 'ekf', 'status'):
+        path = os.path.join(run, name + '.jsonl')
+        with open(path, 'rb') as f, gzip.open(path + '.gz', 'wb') as g:
+            g.write(f.read())
+        os.remove(path)
+    packed = sc.score(run)
+    assert packed['drift'] == plain['drift'] and packed['cycles'] == plain['cycles']

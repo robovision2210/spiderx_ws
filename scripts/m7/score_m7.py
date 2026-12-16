@@ -56,10 +56,15 @@ def relative(a, b):
 
 # ======================================================================= loading
 def load_jsonl(path):
-    if not os.path.exists(path):
-        return []
-    with open(path) as f:
-        return [json.loads(line) for line in f if line.strip()]
+    """The records of a .jsonl file, or of its .jsonl.gz (the committed evidence) if absent."""
+    if os.path.exists(path):
+        with open(path) as f:
+            return [json.loads(line) for line in f if line.strip()]
+    if os.path.exists(path + '.gz'):
+        import gzip
+        with gzip.open(path + '.gz', 'rt') as f:
+            return [json.loads(line) for line in f if line.strip()]
+    return []
 
 
 class Track:
