@@ -536,8 +536,10 @@ class Driver:
 
     def save_map(self):
         base = os.path.join(self.args.out, 'map')
+        # --free 0.196: map_server reloads the saved unknown pixels (205) as unknown; with the
+        # default 0.25 they would load as free (occupancy 1 - 205/255 = 0.196 < 0.25)
         cmd = ['ros2', 'run', 'nav2_map_server', 'map_saver_cli', '-f', base,
-               '--ros-args', '-p', 'use_sim_time:=true']
+               '--occ', '0.65', '--free', '0.196', '--ros-args', '-p', 'use_sim_time:=true']
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
             code, tail = p.returncode, (p.stdout + p.stderr)[-2000:]
