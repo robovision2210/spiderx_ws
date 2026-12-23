@@ -241,7 +241,7 @@ spiderx_ws/
     ├── spiderx_localization/  # EKF + AMCL (simulation configs run in M7–M9; hardware blocked)
     ├── spiderx_mapping/       # SLAM Toolbox (simulation config ran in M8; hardware blocked)
     ├── spiderx_navigation/    # Nav2 configs + BTs (simulation ran in M9; hardware blocked)
-    ├── spiderx_firmware/      # RPLidar launch + actuator/IMU interface templates (hardware only)
+    ├── spiderx_firmware/      # RPLidar launch, servo bridge (virtual servos only), IMU template (hardware only)
     └── spiderx_scripts/       # read_lidar, read_joint_states
 ```
 
@@ -423,7 +423,8 @@ all test layers: [docs/SPIDERX_TESTING_GUIDE.md](docs/SPIDERX_TESTING_GUIDE.md)
 ros2 launch spiderx_bringup real_robot.launch.py serial_port:=/dev/ttyUSB0   # RPLidar A1 + TF
 ```
 
-Never run this for simulation. Servo and IMU integration are templates for now:
+Never run this for simulation. The servo bridge works with virtual servos only, and the IMU is a
+template: [docs/SPIDERX_SERVO_BRIDGE.md](docs/SPIDERX_SERVO_BRIDGE.md),
 [docs/SPIDERX_HARDWARE_INTERFACE.md](docs/SPIDERX_HARDWARE_INTERFACE.md).
 
 ---
@@ -483,6 +484,7 @@ These are listed in [media/README.md](media/README.md):
 | [docs/SPIDERX_SYSTEM_ARCHITECTURE.md](docs/SPIDERX_SYSTEM_ARCHITECTURE.md) | Packages, data flow, TF, topics |
 | [docs/SPIDERX_DEVELOPMENT_ROADMAP.md](docs/SPIDERX_DEVELOPMENT_ROADMAP.md) | Milestones M0–M9 with acceptance tests |
 | [docs/SPIDERX_HARDWARE_INTERFACE.md](docs/SPIDERX_HARDWARE_INTERFACE.md) | Lidar, actuators, IMU, embedded computer |
+| [docs/SPIDERX_SERVO_BRIDGE.md](docs/SPIDERX_SERVO_BRIDGE.md) | Servo bridge: behaviour, limits, steps to the real robot (virtual servos only) |
 | [docs/SPIDERX_SIMULATION_VS_HARDWARE.md](docs/SPIDERX_SIMULATION_VS_HARDWARE.md) | What differs, and the rules |
 | [docs/SPIDERX_TESTING_GUIDE.md](docs/SPIDERX_TESTING_GUIDE.md) | All test layers |
 | [docs/SPIDERX_GAIT_FRAMEWORK.md](docs/SPIDERX_GAIT_FRAMEWORK.md) | M4.5 offline gait framework: data flow, design, debugging, exercises |

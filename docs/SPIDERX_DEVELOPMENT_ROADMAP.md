@@ -206,5 +206,9 @@ runs A and B); no hardware. The hardware launches (`spiderx_mapping slam.launch.
 
 ## M10 – Real hardware (formerly M9)
 
-- [ ] Actuator interface (`SPIDERX_HARDWARE_INTERFACE.md`), then repeat M1–M9 on the robot
+- [x] Preparation: servo bridge with safety limits, tested with **virtual** servos only
+  ([SPIDERX_SERVO_BRIDGE.md](SPIDERX_SERVO_BRIDGE.md))
+- [ ] Physical servo driver and measured calibration. Blocked: servo model, controller board and
+  onboard computer are not recorded
+- [ ] Actuator interface on the robot (`SPIDERX_HARDWARE_INTERFACE.md`), then repeat M1–M9 there
 - [ ] Real masses (weighed parts) replace the steel-density CAD values

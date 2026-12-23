@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+  SpiderX with the ros2_control servo system (M10 preparation). Used by
+  launch/servo_bench.launch.py; no simulation launch includes it.
+
+  It includes the UNCHANGED spiderx.urdf.xacro (without simulator tags) and adds one ros2_control
+  block with the interfaces of the Gazebo system: position command, position + velocity state.
+
+    servo_map: the calibration, a file with the layout of config/actuator_interface_template.yaml.
+               A value that is still null is refused when the system starts.
+    Soft limits and the speed limit come from spiderx_controller/config/spiderx_legs.yaml.
+-->
+<robot name="spiderx" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="sim_backend" default="none"/>
+  <xacro:arg name="servo_map" default="$(find spiderx_firmware)/config/servo_map_virtual.yaml"/>
+  <!-- Virtual servos only: every reading fails after this many seconds (fault test). -->
+  <xacro:arg name="virtual_fail_after_s" default=""/>
+  <xacro:unless value="${'$(arg sim_backend)' == 'none'}">
+    ${xacro.fatal("the servo bench needs sim_backend:=none")}
+  </xacro:unless>
+
+  <xacro:include filename="$(find spiderx_description)/urdf/spiderx.urdf.xacro"/>
+
+  <xacro:property name="servo_map" value="${xacro.load_yaml('$(arg servo_map)')}"/>
+  <xacro:property name="leg_file"
+                  value="${xacro.load_yaml('$(find spiderx_controller)/config/spiderx_legs.yaml')}"/>
+
+  <xacro:macro name="servo_joint" params="leg part">
+    <xacro:property name="j" value="${leg_file['legs'][leg]['joints'][part]}"/>
+    <xacro:property name="servo" value="${servo_map['joints'][j['name']]}"/>
+    <joint name="${j['name']}">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <param name="servo_id">${servo['servo_id']}</param>
+      <param name="direction_sign">${servo['direction_sign']}</param>
+      <param name="zero_offset_rad">${servo['zero_offset_rad']}</param>
+      <param name="soft_lower">${j['soft_lower']}</param>
+      <param name="soft_upper">${j['soft_upper']}</param>
+      <param name="max_velocity_rad_s">${leg_file['motion_constraints']['max_joint_velocity_rad_s']}</param>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="servo_leg" params="leg">
+    <xacro:servo_joint leg="${leg}" part="hip"/>
+    <xacro:servo_joint leg="${leg}" part="thigh"/>
+    <xacro:servo_joint leg="${leg}" part="foot"/>
+  </xacro:macro>
+
+  <ros2_control name="SpiderXServoSystem" type="system">
+    <hardware>
+      <plugin>spiderx_firmware/ServoSystem</plugin>
+      <param name="controller_type">${servo_map['hardware']['controller_type']}</param>
+      <xacro:if value="${'virtual_servo' in servo_map}">
+        <param name="virtual_time_constant_s">${servo_map['virtual_servo']['time_constant_s']}</param>
+        <param name="virtual_max_speed_rad_s">${servo_map['virtual_servo']['max_speed_rad_s']}</param>
+        <param name="virtual_resolution_rad">${servo_map['virtual_servo']['resolution_rad']}</param>
+        <param name="virtual_fail_after_s">$(arg virtual_fail_after_s)</param>
+      </xacro:if>
+    </hardware>
+    <xacro:servo_leg leg="front_left"/>
+    <xacro:servo_leg leg="front_right"/>
+    <xacro:servo_leg leg="rear_left"/>
+    <xacro:servo_leg leg="rear_right"/>
+  </ros2_control>
+
+</robot>

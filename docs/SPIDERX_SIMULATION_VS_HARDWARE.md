@@ -9,7 +9,7 @@ Only the source of the data changes.
 | Robot description | `spiderx.urdf.xacro sim_backend:=fortress` | `spiderx.urdf.xacro sim_backend:=none` |
 | Time | `/clock` from Gazebo, `use_sim_time: true` | Wall clock, `use_sim_time: false` |
 | `/scan` in `lidar_link` | Gazebo `gpu_lidar` → `ros_gz_bridge` ✅ | RPLidar A1 driver (`spiderx_firmware`) 🟡 |
-| `/joint_states` | Gazebo `JointStatePublisher` ✅ | Future actuator interface ⚪ |
+| `/joint_states` | Gazebo `JointStatePublisher` ✅ | Servo bridge: virtual servos only, under `/servo_bench` 🟡; no physical driver ⚪ |
 | Joint commands | None (passive model) | None (no actuator interface) |
 | Serial devices | **Never opened** (checked by `validate_fortress.sh`) | `/dev/ttyUSB0` (lidar) |
 | Mass / inertia | CAD values (Fusion default steel) | Real robot. Weigh the parts |
@@ -20,5 +20,5 @@ Only the source of the data changes.
 
 1. **No hardware in simulation.** Simulation launch files never include `spiderx_firmware` or any serial driver.
 2. **Same names in both worlds.** Topic and frame names are identical, so SLAM, localization and navigation configs work unchanged on both.
-3. **Nothing fake.** No node may publish `/odom` or `/joint_states` values that are not measured in either world.
+3. **Nothing fake.** No node may publish `/odom` or `/joint_states` values that are not measured in either world. The virtual servo bench publishes only under `/servo_bench`.
 4. **Placeholders are labelled.** Anything estimated for simulation carries `SIMULATION_PLACEHOLDER`, `SIMULATION_ESTIMATE`, `PLACEHOLDER` or `TEMPLATE` in the file.
