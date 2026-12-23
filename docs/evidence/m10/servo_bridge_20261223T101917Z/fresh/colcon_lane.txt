@@ -1,0 +1,5 @@
+test exit=0
+result exit=0
+Summary: 2114 tests, 0 errors, 0 failures, 0 skipped
+xunit testcases 2057 + CTest entries 57 = 2114; colcon test-result: ('2114', '0', '0', '0')
+COLLECTION VERDICT: PASS

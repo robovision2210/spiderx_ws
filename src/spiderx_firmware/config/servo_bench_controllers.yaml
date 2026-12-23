@@ -1,0 +1,35 @@
+# Controllers of the VIRTUAL servo bench (launch/servo_bench.launch.py): the two controllers of
+# spiderx_controller/config/spiderx_ros2_controllers.yaml with the same settings, under the bench
+# namespace and on the wall clock. test_servo_bench.py checks that the two files agree.
+/servo_bench/controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: false
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    leg_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+/servo_bench/leg_trajectory_controller:
+  ros__parameters:
+    joints:
+      - lf_hip
+      - lf_thigh_joint
+      - lf_foot_joint
+      - rf_hip
+      - rf_thigh_joint
+      - rf_foot_joint
+      - lr_hip
+      - lr_thigh_joint
+      - lr_foot_joint
+      - rr_hip
+      - rr_thigh_joint
+      - rr_foot_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: false

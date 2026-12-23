@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Play the validated SpiderX gaits through the servo bridge into VIRTUAL servos, offline.
+
+For several assumed servo qualities it reports how far the joints lag behind the gait, and whether
+the walking monitor's tolerance (dispatch.tracking_tolerance_rad) would hold. It dispatches
+nothing: no ROS node, no controller, no simulator, no device. The virtual servos carry no load, so
+a pass is necessary, not sufficient, for a real servo.
+
+    ros2 run spiderx_firmware servo_gait_report [--out report.json]
+"""
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+import yaml
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from spiderx_controller import m55_crawl as cr
+from spiderx_controller import m55_locomotion as loc
+
+PERIOD_S = 0.01  # the controllers' 100 Hz
+# (label, time constant s, top speed rad/s, resolution rad)
+PROFILES = [
+    ('bench default', 0.05, 5.0, 0.0015),
+    ('coarse steps (1024 per turn)', 0.05, 5.0, 0.0061),
+    ('response 0.10 s', 0.10, 5.0, 0.0015),
+    ('response 0.15 s', 0.15, 5.0, 0.0015),
+    ('response 0.20 s', 0.20, 5.0, 0.0015),
+    ('response 0.30 s', 0.30, 5.0, 0.0015),
+    ('top speed 0.30 rad/s', 0.05, 0.30, 0.0015),
+    ('top speed 0.20 rad/s', 0.05, 0.20, 0.0015),
+]
+
+
+def _template(spec):
+    build, params = spec
+    return build(cr.load_designer(), params)
+
+
+def build_libraries():
+    """(config, walking library, turning library): every validated level, designed in parallel."""
+    cfg = loc.load_config()
+    walk = [(cr.build_template, cfg.crawl_params(s)) for s in cfg.gait.stride_levels_m]
+    turn = [(cr.build_turn_template, loc.turn_params(cfg, y))
+            for y in loc.load_turn_config(cfg).yaw_levels_rad]
+    with ProcessPoolExecutor(min(len(walk + turn), os.cpu_count() or 1)) as pool:
+        templates = list(pool.map(_template, walk + turn))
+    lead = cfg.dispatch.phase_lead_s
+    return (cfg, loc.PhaseLibrary(templates[:len(walk)], lead),
+            loc.TurnLibrary(templates[len(walk):], lead))
+
+
+def _hermite(p0, v0, p1, v1, h, s):
+    """The controller's cubic spline between two waypoints, h seconds apart, at s in 0..1."""
+    return ((2 * s**3 - 3 * s**2 + 1) * p0 + (s**3 - 2 * s**2 + s) * h * v0
+            + (3 * s**2 - 2 * s**3) * p1 + (s**3 - s**2) * h * v1)
+
+
+def sample_cycle(library, level, direction):
+    """Joint commands (rows, library order) of one full gait cycle at PERIOD_S."""
+    rows, b = [], 0
+    for _ in range(library.n_phases):
+        goal = library.goal(level, b, direction)
+        b += direction
+        first = goal.points[0][1]
+        points = [(0.0, first, (0.0,) * len(first)), *goal.points]  # the lead-in holds still
+        for (t0, q0, v0), (t1, q1, v1) in zip(points, points[1:]):
+            n = max(1, round((t1 - t0) / PERIOD_S))
+            for i in range(n):
+                rows.append([_hermite(a, va, c, vc, t1 - t0, i / n)
+                             for a, va, c, vc in zip(q0, v0, q1, v1)])
+    rows.append(list(goal.points[-1][1]))
+    return rows
+
+
+def joint_rows(joint_names, servo_map, legs):
+    """The JOINTS.csv rows of servo_replay for these joints."""
+    limits = {j['name']: j for leg in legs['legs'].values() for j in leg['joints'].values()}
+    speed = legs['motion_constraints']['max_joint_velocity_rad_s']
+    out = []
+    for n in joint_names:
+        s = servo_map['joints'][n]
+        out.append([n, s['servo_id'], s['direction_sign'], s['zero_offset_rad'],
+                    limits[n]['soft_lower'], limits[n]['soft_upper'], speed])
+    return out
+
+
+def replay(joints, commands, profile):
+    """Run servo_replay on one command sequence; returns its JSON result."""
+    exe = os.path.join(get_package_prefix('spiderx_firmware'), 'lib', 'spiderx_firmware',
+                       'servo_replay')
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for name, rows in (('joints.csv', joints), ('commands.csv', commands)):
+            paths.append(os.path.join(d, name))
+            with open(paths[-1], 'w') as f:
+                f.writelines(','.join(repr(v) if isinstance(v, float) else str(v) for v in r)
+                             + '\n' for r in rows)
+        r = subprocess.run([exe, *paths, str(PERIOD_S), *(str(v) for v in profile)],
+                           capture_output=True, text=True, timeout=120)
+    if r.returncode not in (0, 1):
+        raise RuntimeError(r.stderr.strip())
+    return json.loads(r.stdout)
+
+
+def load_inputs():
+    share = get_package_share_directory
+    with open(os.path.join(share('spiderx_firmware'), 'config', 'servo_map_virtual.yaml')) as f:
+        servo_map = yaml.safe_load(f)
+    with open(os.path.join(share('spiderx_controller'), 'config', 'spiderx_legs.yaml')) as f:
+        return servo_map, yaml.safe_load(f)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--out', help='write the full report to this new JSON file')
+    args = parser.parse_args()
+    if args.out and os.path.exists(args.out):
+        parser.error(f'{args.out} exists')
+
+    print('designing and validating the gait templates (about a minute) ...', file=sys.stderr)
+    cfg, walk, turn = build_libraries()
+    tolerance = cfg.dispatch.tracking_tolerance_rad
+    motions = {f'{kind} level {level} {"+" if d > 0 else "-"}': sample_cycle(lib, level, d)
+               for kind, lib in (('walk', walk), ('turn', turn))
+               for level in range(len(lib.templates)) for d in (1, -1)}
+    servo_map, legs = load_inputs()
+    joints = joint_rows(walk.joint_names, servo_map, legs)
+
+    report = {'virtual_servos_only': True, 'no_load_modelled': True, 'period_s': PERIOD_S,
+              'tracking_tolerance_rad': tolerance, 'motions': len(motions), 'profiles': []}
+    print(f'{len(motions)} full gait cycles per row; tolerance {tolerance} rad; '
+          'VIRTUAL servos, no load')
+    print(f'{"assumed servo":32}{"largest lag":>14}  {"cut":>5}{"slowed":>8}  within tolerance')
+    for label, *profile in PROFILES:
+        with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+            results = dict(zip(motions, pool.map(
+                lambda rows: replay(joints, rows, profile), motions.values())))
+        worst = max(r['max_tracking_error_rad'] for r in results.values())
+        cut = sum(r['cut_at_limit'] for r in results.values())
+        slowed = sum(r['slowed'] for r in results.values())
+        ok = all(r['completed'] for r in results.values()) and worst < tolerance
+        report['profiles'].append({
+            'servo': label, 'time_constant_s': profile[0], 'max_speed_rad_s': profile[1],
+            'resolution_rad': profile[2], 'max_tracking_error_rad': worst, 'cut_at_limit': cut,
+            'slowed': slowed, 'within_tolerance': ok, 'motions': results})
+        print(f'{label:32}{worst:10.4f} rad  {cut:5d}{slowed:8d}  {"yes" if ok else "NO"}')
+    if args.out:
+        with open(args.out, 'x') as f:
+            json.dump(report, f, indent=1)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,8 +1,9 @@
-# TEMPLATE - SpiderX actuator (servo) interface map. NOT used by any code yet.
+# TEMPLATE - SpiderX actuator (servo) interface map.
 #
-# The physical servo controller, bus and protocol are not defined in this repository. Fill every
-# PLACEHOLDER (null) from the real hardware before writing a ros2_control hardware interface
-# (see docs/SPIDERX_HARDWARE_INTERFACE.md).
+# The physical servo controller, bus and protocol are not defined in this repository, and no driver
+# for one exists. The servo system (docs/SPIDERX_SERVO_BRIDGE.md) reads this layout and refuses
+# any value that is still a PLACEHOLDER (null). Copy the file and fill every value from the real
+# hardware; keep this template as it is.
 #
 # direction_sign: +1 if a positive servo command rotates the joint in the positive direction of
 #   its URDF axis, else -1. It must be measured on the robot: the URDF axis signs differ per

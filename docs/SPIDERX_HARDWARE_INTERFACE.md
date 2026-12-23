@@ -1,8 +1,9 @@
 # SpiderX Hardware Interface
 
 Everything in this document that is marked **PLACEHOLDER** or **TEMPLATE** is a design interface,
-not working hardware support. This repository contains no microcontroller firmware and no servo
-driver.
+not working hardware support. This repository contains no microcontroller firmware and no physical
+servo driver. The servo bridge ([SPIDERX_SERVO_BRIDGE.md](SPIDERX_SERVO_BRIDGE.md)) runs with
+**virtual** servos only.
 
 ## 1. Hardware entry point
 
@@ -29,19 +30,23 @@ statically and at runtime.
 | Permissions | The user must be in the `dialout` group: `sudo usermod -aG dialout $USER`, then log out and back in |
 | Mount pose | `lidar_link` in the URDF (0.051, −0.045, 0.141, yaw +90°) is a **simulation placeholder**. Measure the real mount and update the URDF |
 
-## 3. Actuators (TEMPLATE)
+## 3. Actuators (bridge ready with VIRTUAL servos; no physical driver)
 
 Template: `src/spiderx_firmware/config/actuator_interface_template.yaml`.
 
-Before any servo code is written:
+What the real servos still need:
 
 1. **Identify the hardware:** servo model, controller board and bus. Record torque and speed from the datasheet; they replace the URDF placeholders of 100 N·m and 100 rad/s.
-2. **Map joints to servos:** for all 12 joints, record `servo_id`, `direction_sign` (measured) and `zero_offset_rad` (the servo reading at the CAD zero pose).
-3. **Implement a `ros2_control` `hardware_interface::SystemInterface`:**
-   - `position` command interface; `position` and `velocity` state interfaces;
-   - joint names from `spiderx_controller/config/spiderx_legs.yaml`;
-   - clamp every command to the soft limits in that file.
-4. **Load the scaffold:** `spiderx_controller/config/spiderx_ros2_controllers.yaml`, a joint state broadcaster plus a joint trajectory controller.
+2. **Connect the knee servos:** the CAD places them 113 mm from the knee with no rod in the model, and
+   the bridge cannot convert a rod yet. There is no servo at the knee itself (owner decision,
+   2026-12-23; [details](SPIDERX_SERVO_BRIDGE.md#the-knee-drive-is-open)).
+3. **Map joints to servos:** for all 12 joints, record `servo_id`, `direction_sign` (measured) and `zero_offset_rad` (the servo reading at the CAD zero pose).
+4. **Write the bus driver:** implement `ServoBus` for that controller board. The
+   `hardware_interface::SystemInterface` around it exists (`spiderx_firmware/ServoSystem`): `position`
+   command, `position` and `velocity` states, and every command clamped to the soft limits of
+   `spiderx_controller/config/spiderx_legs.yaml`. See
+   [SPIDERX_SERVO_BRIDGE.md](SPIDERX_SERVO_BRIDGE.md).
+5. **Load the scaffold:** `spiderx_controller/config/spiderx_ros2_controllers.yaml`, a joint state broadcaster plus a joint trajectory controller.
 
 Safety requirements for the first powered test:
 

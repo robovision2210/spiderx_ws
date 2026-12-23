@@ -1,0 +1,19 @@
+== checks 2026-12-23T10:23:53Z at 03d2f569951bf6af1bc4a7a97ca8202c1eabf964; fresh installation /root/spiderx_m10_fresh_20261223T101917Z/install
+-- ros2 pkg prefix spiderx_controller: /root/spiderx_m10_fresh_20261223T101917Z/install/spiderx_controller
+-- gates (fresh import):
+spiderx_controller.m55_contract.M55_LOCOMOTION_DISPATCH_ENABLED = False  imported from /root/spiderx_m10_fresh_20261223T101917Z/install/spiderx_controller/lib/python3.11/site-packages/spiderx_controller/m55_contract.py  (resolves to /home/user/spiderx_m10/src/spiderx_controller/spiderx_controller/m55_contract.py)
+spiderx_controller.m61_live_contract.M61_LIVE_DISPATCH_ENABLED = False  imported from /root/spiderx_m10_fresh_20261223T101917Z/install/spiderx_controller/lib/python3.11/site-packages/spiderx_controller/m61_live_contract.py  (resolves to /home/user/spiderx_m10/src/spiderx_controller/spiderx_controller/m61_live_contract.py)
+spiderx_controller.m6_live_contract.LIVE_DISPATCH_ENABLED = False  imported from /root/spiderx_m10_fresh_20261223T101917Z/install/spiderx_controller/lib/python3.11/site-packages/spiderx_controller/m6_live_contract.py  (resolves to /home/user/spiderx_m10/src/spiderx_controller/spiderx_controller/m6_live_contract.py)
+gates: ALL FALSE, imported from the fresh installation
+-- m6_gait_replay.py --live:
+REFUSED: Live M6.1 trot-cycle dispatch is HARD-DISABLED in this build. Sending the one live goal needs a separate owner authorization and an enabling code change after a final audit (docs/M61_IMPLEMENTATION_NOTES.md, verification checklist). Nothing was sent.
+[ros2run]: Process exited with failure 3
+exit 3
+-- m6_live_playback --live:
+REFUSED: Live M6.0-D dispatch is HARD-DISABLED in this build. Sending the one live goal needs a separate owner authorization and an enabling code change after a final audit (docs/M6D_LIVE_PLAYBACK_PLAN.md section 16). Nothing was sent.
+[ros2run]: Process exited with failure 3
+exit 3
+-- phase library (docs/evidence/m55/s2_fixed_base_20261029T100210Z/tools/library_fingerprint.py):
+{"goals": 54, "fingerprints_sha256": "62f8a10075e90571bfc42afb4635eddd235d8681f589f027734fa5ca2c03e732", "m55_gate_imported": false}
+-- library.json as the node writes it (m55_rclpy: config, library, non_claims; indent 1, sorted):
+library.json sha256 917fc4d796efe2344d0edcf038a1f7186d053622df250d9b389690a87d485d8e

@@ -1,0 +1,17 @@
+== direct tests (not collected by colcon) at 03d2f569951bf6af1bc4a7a97ca8202c1eabf964, fresh installation /root/spiderx_m10_fresh_20261223T101917Z/install sourced; S2_BAG=<unset>
+-- src/spiderx_scripts/test (pytest)
+2 passed in 0.17s
+-- scripts/s2 (unittest)
+Ran 48 tests in 2.679s
+
+OK (skipped=3)
+-- scripts/s3 (unittest)
+Ran 86 tests in 18.883s
+
+OK
+-- scripts/s4 (unittest)
+Ran 378 tests in 221.222s
+
+OK
+-- scripts/m7 (pytest)
+6 passed in 0.13s

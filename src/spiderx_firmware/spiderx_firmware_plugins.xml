@@ -1,0 +1,6 @@
+<library path="spiderx_servo_system">
+  <class name="spiderx_firmware/ServoSystem" type="spiderx_firmware::ServoSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>SpiderX leg servos with safety limits. This build has the VIRTUAL bus only.</description>
+  </class>
+</library>
