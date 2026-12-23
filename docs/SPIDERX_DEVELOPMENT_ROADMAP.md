@@ -68,7 +68,7 @@ Simulation only. This is not walking, a gait, balance, locomotion or hardware va
 - [x] 5 lifted safe targets reached in simulation and returned; the 2 negative targets were not commanded
 - [x] Per-joint sign table for LF (`lf_foot_joint` +x) validated
 - [x] The same checks on the owner's Ubuntu PC
-- [ ] RF, LR and RR legs (including `lr_foot_joint` −x); a 4-leg kinematics API for the gait
+- [x] RF, LR and RR legs (including `lr_foot_joint` −x); a 4-leg kinematics API for the gait → done in **M4** below
 
 ## M4 – All-leg kinematics and static pose hold via IK ✅ verified (cloud + local)
 
@@ -208,8 +208,9 @@ runs A and B); no hardware. The hardware launches (`spiderx_mapping slam.launch.
 
 - [x] Preparation: servo bridge with safety limits, tested with **virtual** servos only
   ([SPIDERX_SERVO_BRIDGE.md](SPIDERX_SERVO_BRIDGE.md))
-- [x] Knee drive decided: one servo on each knee axis ([sizes and checks](SPIDERX_KNEE_SERVO_CAD.md))
-- [ ] CAD changed for it and re-exported; walk and Nav2 footprint redone for the new shape and mass
+- [ ] Knee drive: the CAD places the knee servo 113 mm from the knee, with no rod between them. The rod
+  and its conversion in the bridge are missing. No servo at the knee itself (owner decision,
+  2026-12-23; [details](SPIDERX_SERVO_BRIDGE.md#the-knee-drive-is-open))
 - [ ] Physical servo driver and measured calibration. Blocked: servo model, controller board and
   onboard computer are not recorded
 - [ ] Actuator interface on the robot (`SPIDERX_HARDWARE_INTERFACE.md`), then repeat M1–M9 there

@@ -37,8 +37,9 @@ Template: `src/spiderx_firmware/config/actuator_interface_template.yaml`.
 What the real servos still need:
 
 1. **Identify the hardware:** servo model, controller board and bus. Record torque and speed from the datasheet; they replace the URDF placeholders of 100 N·m and 100 rad/s.
-2. **Move the knee servos in the CAD:** it places them 113 mm from the knee, with no rod in the model.
-   Decided: one servo on each knee axis ([sizes and checks](SPIDERX_KNEE_SERVO_CAD.md)).
+2. **Connect the knee servos:** the CAD places them 113 mm from the knee with no rod in the model, and
+   the bridge cannot convert a rod yet. There is no servo at the knee itself (owner decision,
+   2026-12-23; [details](SPIDERX_SERVO_BRIDGE.md#the-knee-drive-is-open)).
 3. **Map joints to servos:** for all 12 joints, record `servo_id`, `direction_sign` (measured) and `zero_offset_rad` (the servo reading at the CAD zero pose).
 4. **Write the bus driver:** implement `ServoBus` for that controller board. The
    `hardware_interface::SystemInterface` around it exists (`spiderx_firmware/ServoSystem`): `position`

@@ -4,16 +4,16 @@
 nothing here has run on hardware.**
 
 The bridge is the part between the walking software and the leg servos. The controllers see the
-same interfaces as in Gazebo (12 position commands; position and velocity states), so the real
-robot needs a driver for its servo bus and a measured calibration, **if every servo turns its joint
-directly** (see the next section; for the knee this needs a CAD change).
+same interfaces as in Gazebo (12 position commands; position and velocity states), so a real robot
+needs a driver for its servo bus and a measured calibration, **if every servo turns its joint
+directly**. In SpiderX's CAD model the knee servos do not (next section).
 
 ```
 leg_trajectory_controller ──► ServoSystem ──► ServoBridge ──► ServoBus ──► servos
  (unchanged)                  ros2_control    limits, faults   5 functions  VIRTUAL today
 ```
 
-## The knee drive: one servo on each knee
+## The knee drive is open
 
 The bridge converts each joint on its own: servo angle = zero offset ± joint angle. That fits the
 hip and thigh joints, whose servo shafts lie on the joint axis. It does **not** fit the knee as drawn
@@ -24,10 +24,10 @@ in the CAD model. In all four legs:
 - the foot has a second hole 30 mm from the knee, which looks made for a rod;
 - the model contains no rod or lower horn, and Gazebo drives the knee joint directly.
 
-With a rod, the knee servo's angle depends on the thigh angle as well, and the relation is not
-linear. **Decision (owner, 2026-12-23): one servo directly on each knee axis**, so the bridge fits as
-it is. The CAD model does not have this yet; the sizes and checks are in
-[SPIDERX_KNEE_SERVO_CAD.md](SPIDERX_KNEE_SERVO_CAD.md).
+**Owner decision (2026-12-23): no servo at the knee.** The CAD model is unchanged. For the knees of a
+real SpiderX, two things are missing: the rod from the lower servo to the foot, and its conversion
+in the bridge. With a rod, the servo's angle also depends on the thigh angle, and the relation is
+not linear. The simulation is not affected.
 
 ## Files
 
@@ -107,8 +107,8 @@ in about 0.15 s or less. **Torque is not covered:** it needs the weighed robot a
 
 ## Steps to the real robot
 
-1. **Name the parts:** servo model, controller board and bus, onboard computer. Finish the knee
-   change in the CAD (above).
+1. **Name the parts:** servo model, controller board and bus, onboard computer. Draw the missing
+   knee rod and add its conversion to the bridge ([above](#the-knee-drive-is-open)).
 2. **Write the driver:** one class implementing `ServoBus` (open, close, torque, read, write), and
    its `controller_type` in `servo_system.cpp`. Keep it behind its own gate that is `False` in every
    pushed build, like the simulation gates.

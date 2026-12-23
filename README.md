@@ -17,7 +17,7 @@
 > robot to two goals 0.25 m apart (2026-12-16;
 > [M7–M9 results](docs/M7_M9_SIMULATION_RESULTS.md)). **Nothing has run on hardware, no person has
 > operated the robot, and there is no balance controller.** The locomotion dispatch gate is off in
-> every pushed build. See [STATUS.md](STATUS.md).
+> every pushed build. What is finished and what is open: [STATUS.md](STATUS.md#at-a-glance-2026-12-23).
 
 ---
 
@@ -172,7 +172,7 @@ standing and walking will be captured on a GPU machine, and on hardware once it 
 | Odometry (leg odometry + EKF) | ✅ Verified **in simulation only** (M7, cloud, 2026-12-16): the EKF ended 2.4 mm and 0.0007 rad from ground truth after 0.436 m and 1.83 rad of turning |
 | SLAM / AMCL / Nav2 | ✅ **Simulation only** (M8/M9, cloud, 2026-12-16): SLAM map of the test world; AMCL on it; Nav2 reported two goals SUCCEEDED (ground truth 7.6 cm and 9.1 cm from them, tolerance 8 cm). The hardware configs are placeholders (M10) |
 | Autonomous navigation | 🟡 **Simulation only**: two short Nav2 goals (M9). Not on hardware; the gait cannot steer while it walks |
-| Real hardware | 🟡 Lidar launch configured; actuators and IMU are future integration |
+| Real hardware | 🟡 Lidar launch configured; servo bridge tested with **virtual servos only**. No servo driver, knee rod, IMU or onboard computer yet |
 
 Full breakdown with evidence: **[STATUS.md](STATUS.md)**
 
@@ -197,10 +197,10 @@ Full breakdown with evidence: **[STATUS.md](STATUS.md)**
        ▼
  spiderx_scripts (diagnostics) · RViz (optional)
 
- Future layers (configured, not running):
- /cmd_vel → [gait + IK] → spiderx_controller (ros2_control) → joints
- /joint_states + IMU → leg odometry → spiderx_localization (EKF) → odom → dummy_link
- spiderx_mapping (SLAM) · spiderx_localization (AMCL) · spiderx_navigation (Nav2)
+ Simulation only, started by the M5.5 and M7–M9 launches (dispatch gate off in every pushed build):
+ /cmd_vel → locomotion node (gait + IK) → leg_trajectory_controller (ros2_control) → joints
+ /joint_states + simulated IMU → leg odometry → EKF → odom → dummy_link
+ slam_toolbox or AMCL → map → odom · Nav2 → command adapter → /cmd_vel
 ```
 
 Details: [docs/SPIDERX_SYSTEM_ARCHITECTURE.md](docs/SPIDERX_SYSTEM_ARCHITECTURE.md)
@@ -222,7 +222,7 @@ Details: [docs/SPIDERX_SYSTEM_ARCHITECTURE.md](docs/SPIDERX_SYSTEM_ARCHITECTURE.
 | Sensor | Simulation | Topic / frame | Rate |
 |---|---|---|---|
 | 2D lidar (RPLidar A1-class) | Fortress `gpu_lidar`, 360 × 1°, 0.15–12 m, σ = 1 cm | `/scan` / `lidar_link` | 10 Hz (sim time) |
-| IMU | — (future) | `/imu/data` (planned) | — |
+| IMU (`navigation:=true` only) | Fortress `imu`, white noise, no bias | `/imu/data` / `imu_link` | 100 Hz (sim time) |
 
 ---
 
@@ -438,8 +438,9 @@ template: [docs/SPIDERX_SERVO_BRIDGE.md](docs/SPIDERX_SERVO_BRIDGE.md),
 | `/clock` | `rosgraph_msgs/Clock` | Gazebo | ✅ (sim) |
 | `/tf`, `/tf_static`, `/robot_description` | — | `robot_state_publisher` | ✅ |
 | `/spiderx/sim/world_poses` | `tf2_msgs/TFMessage` | Gazebo ground truth (M2 test only; **not** `/tf`, not odometry) | ✅ (sim, `fortress_posture_hold.launch.py`) |
-| `/cmd_vel` | `geometry_msgs/Twist` | future Nav2 / teleop | ⛔ no consumer yet |
-| `/odom`, `/spiderx/leg_odometry`, `/imu/data` | — | future | ⚪ |
+| `/cmd_vel` | `geometry_msgs/Twist` | Keyboard teleop (M5.5); Nav2 through the command adapter (M9) | 🟡 (sim) used by the M5.5 locomotion node; its dispatch gate is off in every pushed build |
+| `/spiderx/leg_odometry`, `/odometry/filtered` | `nav_msgs/Odometry` | leg odometry node; EKF | ✅ (sim, M7–M9 launches) |
+| `/imu/data` | `sensor_msgs/Imu` | simulated IMU | ✅ (sim, M7–M9 launches); no real IMU |
 
 ---
 
@@ -482,7 +483,7 @@ These are listed in [media/README.md](media/README.md):
 |---|---|
 | [STATUS.md](STATUS.md) | Verified / configured but blocked / future work |
 | [docs/SPIDERX_SYSTEM_ARCHITECTURE.md](docs/SPIDERX_SYSTEM_ARCHITECTURE.md) | Packages, data flow, TF, topics |
-| [docs/SPIDERX_DEVELOPMENT_ROADMAP.md](docs/SPIDERX_DEVELOPMENT_ROADMAP.md) | Milestones M0–M9 with acceptance tests |
+| [docs/SPIDERX_DEVELOPMENT_ROADMAP.md](docs/SPIDERX_DEVELOPMENT_ROADMAP.md) | Milestones M0–M10 with acceptance tests |
 | [docs/SPIDERX_HARDWARE_INTERFACE.md](docs/SPIDERX_HARDWARE_INTERFACE.md) | Lidar, actuators, IMU, embedded computer |
 | [docs/SPIDERX_SERVO_BRIDGE.md](docs/SPIDERX_SERVO_BRIDGE.md) | Servo bridge: behaviour, limits, steps to the real robot (virtual servos only) |
 | [docs/SPIDERX_SIMULATION_VS_HARDWARE.md](docs/SPIDERX_SIMULATION_VS_HARDWARE.md) | What differs, and the rules |
