@@ -81,7 +81,7 @@ joint is 0.05 rad off.
 | Top speed 0.30 rad/s | 0.011 rad | yes |
 | Top speed 0.20 rad/s | 0.021 rad | yes, but slower than the fastest joint motion |
 
-No command was cut or slowed in any row. So look for a servo that reports its position and responds
+No command was cut or slowed in any row ([evidence](evidence/m10/README.md)). So look for a servo that reports its position and responds
 in about 0.15 s or less. **Torque is not covered:** it needs the weighed robot and the datasheet.
 
 ## Steps to the real robot

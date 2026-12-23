@@ -262,7 +262,7 @@ The architecture branch was verified **locally** by the owner: 8 packages built,
 | Feature | Status | Evidence / blocker |
 |---|---|---|
 | RPLidar A1 launch (`spiderx_firmware lidar.launch.py`, `real_robot.launch.py`) | 🟡 Configured | Parses; the driver fails without a device, as expected. Not yet run with the real sensor |
-| Servo bridge (`spiderx_firmware/ServoSystem`) | 🟡 **Virtual servos only** | Limits, faults and restart rule tested in the real ros2_control stack without a robot or simulator ([guide](docs/SPIDERX_SERVO_BRIDGE.md)). Never run on hardware |
+| Servo bridge (`spiderx_firmware/ServoSystem`) | 🟡 **Virtual servos only** | Limits, faults and restart rule tested in the real ros2_control stack without a robot or simulator ([guide](docs/SPIDERX_SERVO_BRIDGE.md), [evidence](docs/evidence/m10/README.md)). Never run on hardware |
 | Physical servo driver and calibration | ⚪ Future work | Blocked: servo model, controller board and onboard computer unknown. Template: `spiderx_firmware/config/actuator_interface_template.yaml` |
 | IMU | ⚪ Future work | Template only. No `imu_link` in the URDF |
 | Embedded computer setup | ⚪ Future work | `docs/SPIDERX_HARDWARE_INTERFACE.md` |

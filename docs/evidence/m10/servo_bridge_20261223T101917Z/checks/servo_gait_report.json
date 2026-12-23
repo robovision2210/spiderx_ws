@@ -1,0 +1,969 @@
+{
+ "virtual_servos_only": true,
+ "no_load_modelled": true,
+ "period_s": 0.01,
+ "tracking_tolerance_rad": 0.05,
+ "motions": 12,
+ "profiles": [
+  {
+   "servo": "bench default",
+   "time_constant_s": 0.05,
+   "max_speed_rad_s": 5.0,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.010766,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.010734,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.010734,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.01065,
+     "worst_joint": "rr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.010627,
+     "worst_joint": "rr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.010741,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.010766,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.010732,
+     "worst_joint": "lf_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.010643,
+     "worst_joint": "lf_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.010644,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.010657,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.010719,
+     "worst_joint": "rr_hip",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.010683,
+     "worst_joint": "lr_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "coarse steps (1024 per turn)",
+   "time_constant_s": 0.05,
+   "max_speed_rad_s": 5.0,
+   "resolution_rad": 0.0061,
+   "max_tracking_error_rad": 0.013027,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.012854,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.013027,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.012926,
+     "worst_joint": "rr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.013016,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.013019,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.013019,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.012899,
+     "worst_joint": "lf_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.012925,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.012984,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.012882,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.012868,
+     "worst_joint": "rr_hip",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.012889,
+     "worst_joint": "lr_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "response 0.10 s",
+   "time_constant_s": 0.1,
+   "max_speed_rad_s": 5.0,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.021874,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.021599,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.021648,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.021696,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.021716,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.021757,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.021874,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.021197,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.021309,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.021575,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.021625,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.021458,
+     "worst_joint": "rr_hip",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.021444,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "response 0.15 s",
+   "time_constant_s": 0.15,
+   "max_speed_rad_s": 5.0,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.032672,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.032099,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.032148,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.032114,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.032167,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.032606,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.032672,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.031437,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.031329,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.032094,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.032019,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.031946,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.031894,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "response 0.20 s",
+   "time_constant_s": 0.2,
+   "max_speed_rad_s": 5.0,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.043172,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.042101,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.042108,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.042122,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.042244,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.04302,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.043172,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.04104,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.041159,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.042045,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.041992,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.041943,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.042032,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "response 0.30 s",
+   "time_constant_s": 0.3,
+   "max_speed_rad_s": 5.0,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.063274,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": false,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.059939,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.060186,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.059999,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.060433,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.063095,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.063274,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.058288,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.058255,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.060288,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.060124,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.060922,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.060658,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "top speed 0.30 rad/s",
+   "time_constant_s": 0.05,
+   "max_speed_rad_s": 0.3,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.010766,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.010734,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.010734,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.01065,
+     "worst_joint": "rr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.010627,
+     "worst_joint": "rr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.010741,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.010766,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.010732,
+     "worst_joint": "lf_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.010643,
+     "worst_joint": "lf_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.010644,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.010657,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.010719,
+     "worst_joint": "rr_hip",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.010683,
+     "worst_joint": "lr_foot_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  },
+  {
+   "servo": "top speed 0.20 rad/s",
+   "time_constant_s": 0.05,
+   "max_speed_rad_s": 0.2,
+   "resolution_rad": 0.0015,
+   "max_tracking_error_rad": 0.021318,
+   "cut_at_limit": 0,
+   "slowed": 0,
+   "within_tolerance": true,
+   "motions": {
+    "walk level 0 +": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.017939,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 0 -": {
+     "completed": true,
+     "steps": 1881,
+     "max_tracking_error_rad": 0.018186,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 +": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.017999,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 1 -": {
+     "completed": true,
+     "steps": 2111,
+     "max_tracking_error_rad": 0.018433,
+     "worst_joint": "rf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 +": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.021283,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "walk level 2 -": {
+     "completed": true,
+     "steps": 2561,
+     "max_tracking_error_rad": 0.021318,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 +": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.015368,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 0 -": {
+     "completed": true,
+     "steps": 1991,
+     "max_tracking_error_rad": 0.015239,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 +": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.017788,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 1 -": {
+     "completed": true,
+     "steps": 2141,
+     "max_tracking_error_rad": 0.017633,
+     "worst_joint": "lr_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 +": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.017465,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    },
+    "turn level 2 -": {
+     "completed": true,
+     "steps": 2331,
+     "max_tracking_error_rad": 0.017671,
+     "worst_joint": "lf_thigh_joint",
+     "cut_at_limit": 0,
+     "slowed": 0,
+     "error": ""
+    }
+   }
+  }
+ ]
+}

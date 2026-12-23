@@ -1,0 +1,11 @@
+designing and validating the gait templates (about a minute) ...
+12 full gait cycles per row; tolerance 0.05 rad; VIRTUAL servos, no load
+assumed servo                      largest lag    cut  slowed  within tolerance
+bench default                       0.0108 rad      0       0  yes
+coarse steps (1024 per turn)        0.0130 rad      0       0  yes
+response 0.10 s                     0.0219 rad      0       0  yes
+response 0.15 s                     0.0327 rad      0       0  yes
+response 0.20 s                     0.0432 rad      0       0  yes
+response 0.30 s                     0.0633 rad      0       0  NO
+top speed 0.30 rad/s                0.0108 rad      0       0  yes
+top speed 0.20 rad/s                0.0213 rad      0       0  yes
