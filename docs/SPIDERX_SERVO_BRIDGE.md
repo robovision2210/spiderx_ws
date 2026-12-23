@@ -6,14 +6,14 @@ nothing here has run on hardware.**
 The bridge is the part between the walking software and the leg servos. The controllers see the
 same interfaces as in Gazebo (12 position commands; position and velocity states), so the real
 robot needs a driver for its servo bus and a measured calibration, **if every servo turns its joint
-directly** (see the next section).
+directly** (see the next section; for the knee this needs a CAD change).
 
 ```
 leg_trajectory_controller ──► ServoSystem ──► ServoBridge ──► ServoBus ──► servos
  (unchanged)                  ros2_control    limits, faults   5 functions  VIRTUAL today
 ```
 
-## Open point: the knee drive
+## The knee drive: one servo on each knee
 
 The bridge converts each joint on its own: servo angle = zero offset ± joint angle. That fits the
 hip and thigh joints, whose servo shafts lie on the joint axis. It does **not** fit the knee as drawn
@@ -25,8 +25,9 @@ in the CAD model. In all four legs:
 - the model contains no rod or lower horn, and Gazebo drives the knee joint directly.
 
 With a rod, the knee servo's angle depends on the thigh angle as well, and the relation is not
-linear. Either put a servo on each knee axis, and the bridge fits as it is, or finish the rod design
-and add its geometry to the bridge **before** any physical servo is driven.
+linear. **Decision (owner, 2026-12-23): one servo directly on each knee axis**, so the bridge fits as
+it is. The CAD model does not have this yet; the sizes and checks are in
+[SPIDERX_KNEE_SERVO_CAD.md](SPIDERX_KNEE_SERVO_CAD.md).
 
 ## Files
 
@@ -64,7 +65,8 @@ the rule off: the test then failed).
 - **A wrong `direction_sign` or `zero_offset_rad`.** Commands and readings use the same values, so
   they agree with each other even when both are wrong. Only a start reading far outside the limits
   is noticed. Measure these values by hand.
-- **A rod-driven knee.** The bridge would command wrong knee angles (see above).
+- **A rod-driven knee.** The bridge would command wrong knee angles (see above). Do not build the
+  leg as the CAD draws it today.
 - **Weak servos.** Torque, load, heat, supply voltage and gear play are not modelled.
 - **Loss of the computer or the cable.** The servos then do whatever their own firmware does. A
   physical emergency stop that cuts the servo power is required.
@@ -105,8 +107,8 @@ in about 0.15 s or less. **Torque is not covered:** it needs the weighed robot a
 
 ## Steps to the real robot
 
-1. **Name the parts:** servo model, controller board and bus, onboard computer. Settle the knee
-   drive (above).
+1. **Name the parts:** servo model, controller board and bus, onboard computer. Finish the knee
+   change in the CAD (above).
 2. **Write the driver:** one class implementing `ServoBus` (open, close, torque, read, write), and
    its `controller_type` in `servo_system.cpp`. Keep it behind its own gate that is `False` in every
    pushed build, like the simulation gates.
