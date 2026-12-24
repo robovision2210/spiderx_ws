@@ -6,6 +6,7 @@ by spiderx_bringup fortress_m7_odometry.launch.py and the launches that include 
 what the leg odometry, the EKF, SLAM or AMCL, Nav2 and the simulator report, for
 scripts/m7/score_m7.py.
 
+  Both modes first wait until the locomotion node sees the controller, joint states and pose.
   drive  (M7c, M8): settle, arm, a scripted plan of whole gait cycles on /cmd_vel at 10 Hz (wall),
          ended at a cycle boundary, disarm; then, with --save-map, the SLAM map is saved
          (nav2_map_server map_saver_cli).
@@ -120,6 +121,14 @@ def parse_plan(text):
         return validate_plan(out)
     except ValueError as exc:
         raise argparse.ArgumentTypeError(str(exc)) from None
+
+
+def node_ready(status):
+    """True once the locomotion node itself reports what `arm` needs: the joint trajectory action
+    server found, and joint states and the body pose arriving."""
+    mon = status.get('monitors') or {}
+    return bool((mon.get('graph') or {}).get('action_server_present')) and \
+        mon.get('joint_states_age_s') is not None and mon.get('body_pose_age_s') is not None
 
 
 def parse_goal(text):
@@ -293,7 +302,7 @@ class Driver:
             self.gt_last_rec = t
             self.rec.write('gt', {'t': t, **p})
         self.gt_window = [s for s in self.gt_window if s[0] >= t - SETTLE_SIM_S] + [(t, p)]
-        if self.phase not in ('wait_status', 'settle'):
+        if self.phase not in ('wait_status', 'node_ready', 'settle'):
             bad = p['tilt'] > TILT_MAX_RAD or p['z'] < Z_MIN_M
             self.bad_samples = self.bad_samples + 1 if bad else 0
             if self.bad_samples >= 2:
@@ -437,7 +446,13 @@ class Driver:
                           k not in self.arcs}) if self.mode == 'drive' else []
         if missing:
             return self.finish(3, f'the locomotion node has no {missing} (steering:=true?)')
-        self.phase = 'settle'
+        self.phase = 'node_ready'
+
+    def _phase_node_ready(self, st):
+        if node_ready(st):
+            self.event('node_ready', monitors=st.get('monitors'))
+            self.gt_window = []              # settle with the locomotion node up
+            self.phase = 'settle'
 
     def _phase_settle(self, st):
         w = self.gt_window

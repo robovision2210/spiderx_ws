@@ -29,3 +29,13 @@ def test_the_arcs_of_each_kind():
         'arc_left': (2.2, 3.7), 'arc_left_tight': (2.1, 7.2),
         'arc_right': (1.9, -3.0), 'arc_right_tight': (1.8, -6.0)}
     assert mr.arc_levels(arcs[2:3]) == {'arc_left': (2.2, 3.7), 'arc_left_tight': (2.2, 3.7)}
+
+
+def test_arming_waits_until_the_node_sees_the_controller():
+    ready = {'monitors': {'graph': {'action_server_present': True}, 'joint_states_age_s': 0.01,
+                          'body_pose_age_s': 0.02}}
+    assert mr.node_ready(ready)
+    assert not mr.node_ready({}) and not mr.node_ready({'monitors': {'graph': None}})
+    for key, value in (('graph', {'action_server_present': False}), ('graph', None),
+                       ('joint_states_age_s', None), ('body_pose_age_s', None)):
+        assert not mr.node_ready({'monitors': {**ready['monitors'], key: value}})
