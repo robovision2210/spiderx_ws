@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """SpiderX M7/M8/M9 simulation run driver and recorder (SIMULATION ONLY).
 
-Drives the M5.5 locomotion node (started with --turning by spiderx_bringup
-fortress_m7_odometry.launch.py and the launches that include it) and records what the leg
-odometry, the EKF, SLAM or AMCL, Nav2 and the simulator report, for scripts/m7/score_m7.py.
+Drives the M5.5 locomotion node (started with --turning, and with --steering for steering:=true,
+by spiderx_bringup fortress_m7_odometry.launch.py and the launches that include it) and records
+what the leg odometry, the EKF, SLAM or AMCL, Nav2 and the simulator report, for
+scripts/m7/score_m7.py.
 
+  Both modes first wait until the locomotion node sees the controller, joint states and pose.
   drive  (M7c, M8): settle, arm, a scripted plan of whole gait cycles on /cmd_vel at 10 Hz (wall),
          ended at a cycle boundary, disarm; then, with --save-map, the SLAM map is saved
          (nav2_map_server map_saver_cli).
@@ -38,8 +40,11 @@ import subprocess
 import sys
 import time
 
-WALK, TURN = 'walk', 'turn'                        # m55_command family names
-# (family, direction, whole cycles); consecutive segments change family
+WALK, TURN, ARC = 'walk', 'turn', 'arc'            # m55_command family names
+# plan segments: (kind, direction, whole cycles). The kind is a family or, for curves (steering),
+# one of ARC_KINDS: the widest or the tightest curve to a side. Consecutive segments change kind.
+ARC_KINDS = {'l': 'arc_left', 'r': 'arc_right', 'L': 'arc_left_tight', 'R': 'arc_right_tight'}
+KINDS = {'w': WALK, 't': TURN, **ARC_KINDS}
 DRIVE_PLAN = ((WALK, 1, 3), (TURN, 1, 3), (WALK, 1, 3), (TURN, -1, 3), (WALK, 1, 2))
 TILT_MAX_RAD, Z_MIN_M = 0.10, 0.045
 STATUS_STALE_S = 5.0                               # wall
@@ -59,13 +64,30 @@ def yaw_of(q):
     return math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
 
 
+def family_of(kind):
+    return ARC if kind in ARC_KINDS.values() else kind
+
+
+def arc_levels(arcs):
+    """{kind: (speed, signed yaw rate)} of the widest and the tightest curve to each side, from
+    the locomotion status (steering.arcs)."""
+    out = {}
+    for side, sign in (('left', 1), ('right', -1)):
+        mine = sorted((a for a in arcs if a['rate_rad_s'] * sign > 0),
+                      key=lambda a: abs(a['yaw_rad']) / a['stride_m'])
+        if mine:
+            for kind, a in ((f'arc_{side}', mine[0]), (f'arc_{side}_tight', mine[-1])):
+                out[kind] = (a['speed_m_s'], a['rate_rad_s'])
+    return out
+
+
 def validate_plan(plan):
-    for (fam, sign, n) in plan:
-        if fam not in (WALK, TURN) or sign not in (1, -1) or not (isinstance(n, int) and n >= 1):
-            raise ValueError(f'bad plan segment {(fam, sign, n)}')
+    for (kind, sign, n) in plan:
+        if kind not in KINDS.values() or sign not in (1, -1) or not (isinstance(n, int) and n >= 1):
+            raise ValueError(f'bad plan segment {(kind, sign, n)}')
     for a, b in zip(plan, plan[1:]):
         if a[0] == b[0]:
-            raise ValueError('consecutive plan segments must change family')
+            raise ValueError('consecutive plan segments must change kind')
     return tuple(plan)
 
 
@@ -80,12 +102,13 @@ def last_phase_in_flight(status, family, sign, counter, target, n_phases):
 
 
 def parse_plan(text):
-    """'w3,t3,w3,t-3,w2' -> ((walk, 1, 3), (turn, 1, 3), ...): w = walk, t = turn; a negative
-    count runs that many cycles in reverse (walking backwards, turning clockwise)."""
+    """'w3,t3,w3,t-3,w2' -> ((walk, 1, 3), (turn, 1, 3), ...): w = walk, t = turn, l and r = walk
+    along the widest left or right curve, L and R = the tightest (the curves need steering); a
+    negative count runs that many cycles in reverse (backwards; turning clockwise)."""
     out = []
     for tok in text.split(','):
         tok = tok.strip()
-        if len(tok) < 2 or tok[0] not in 'wt':
+        if len(tok) < 2 or tok[0] not in KINDS:
             raise argparse.ArgumentTypeError(f'bad plan token {tok!r}')
         try:
             k = int(tok[1:])
@@ -93,11 +116,19 @@ def parse_plan(text):
             raise argparse.ArgumentTypeError(f'bad plan token {tok!r}') from None
         if k == 0:
             raise argparse.ArgumentTypeError(f'bad plan token {tok!r}')
-        out.append((WALK if tok[0] == 'w' else TURN, 1 if k > 0 else -1, abs(k)))
+        out.append((KINDS[tok[0]], 1 if k > 0 else -1, abs(k)))
     try:
         return validate_plan(out)
     except ValueError as exc:
         raise argparse.ArgumentTypeError(str(exc)) from None
+
+
+def node_ready(status):
+    """True once the locomotion node itself reports what `arm` needs: the joint trajectory action
+    server found, and joint states and the body pose arriving."""
+    mon = status.get('monitors') or {}
+    return bool((mon.get('graph') or {}).get('action_server_present')) and \
+        mon.get('joint_states_age_s') is not None and mon.get('body_pose_age_s') is not None
 
 
 def parse_goal(text):
@@ -162,6 +193,7 @@ class Driver:
         self.arm_rejections = None
         self.arm_wall = None
         self.levels = None
+        self.arcs = {}                                  # {arc kind: (speed, signed yaw rate)}
         self.seg_i, self.seg_c0 = 0, None
         self.calls = {}
         self.goal_i, self.goal_handle, self.goal_pending = 0, None, False
@@ -224,15 +256,20 @@ class Driver:
         self.status, self.status_wall = st, time.monotonic()
         g = st.get('goal') or {}
         tr = st.get('turning') or {}
+        sg = st.get('steering') or {}
         key = (st.get('state'), st.get('boundary'), st.get('level'), st.get('cycles'),
-               tr.get('turn_cycles'), tr.get('family'), g.get('b_from'), g.get('family'),
+               tr.get('turn_cycles'), sg.get('arc_cycles'), tr.get('family'), g.get('b_from'),
+               g.get('family'),
                json.dumps(st.get('command_rejections'), sort_keys=True),
                json.dumps(st.get('intent'), sort_keys=True), tuple(st.get('faults') or ()))
         wall = time.monotonic()
         if key != self.status_key or wall - self.status_rec_wall >= 2.0:
             self.status_key, self.status_rec_wall = key, wall
             mon = st.get('monitors') or {}
+            steer = {} if not sg else {'arc_cycles': sg.get('arc_cycles'),
+                                       'planned_pose': sg.get('planned_pose')}
             self.rec.write('status', {
+                **steer,
                 'wall_s': wall - self.t0_wall, 'sim_s': mon.get('sim_time_s'),
                 'state': st.get('state'), 'mode': st.get('mode'),
                 'dispatch_gate': st.get('dispatch_gate'), 'boundary': st.get('boundary'),
@@ -265,7 +302,7 @@ class Driver:
             self.gt_last_rec = t
             self.rec.write('gt', {'t': t, **p})
         self.gt_window = [s for s in self.gt_window if s[0] >= t - SETTLE_SIM_S] + [(t, p)]
-        if self.phase not in ('wait_status', 'settle'):
+        if self.phase not in ('wait_status', 'node_ready', 'settle'):
             bad = p['tilt'] > TILT_MAX_RAD or p['z'] < Z_MIN_M
             self.bad_samples = self.bad_samples + 1 if bad else 0
             if self.bad_samples >= 2:
@@ -360,12 +397,17 @@ class Driver:
     # ------------------------------------------------------------------ the plan
     def _counter(self, family):
         st = self.status
+        if family == ARC:
+            return (st.get('steering') or {}).get('arc_cycles')
         return st.get('cycles') if family == WALK else (st.get('turning') or {}).get(
             'turn_cycles')
 
-    def _command(self, family, sign):
+    def _command(self, kind, sign):
         tw = self.Twist()
-        if family == WALK:
+        if family_of(kind) == ARC:
+            speed, rate = self.arcs[kind]
+            tw.linear.x, tw.angular.z = sign * speed, sign * rate
+        elif kind == WALK:
             tw.linear.x = sign * self.levels['walk']
         else:
             tw.angular.z = sign * self.levels['turn']
@@ -396,7 +438,21 @@ class Driver:
         self.event('levels', levels=self.levels, all_walk=st['levels_m_s'],
                    all_turn=st['turning']['rates_rad_s'], mode_reported=st.get('mode'),
                    dispatch_gate=st.get('dispatch_gate'))
-        self.phase = 'settle'
+        if 'steering' in st:
+            self.arcs = arc_levels(st['steering']['arcs'])
+            self.event('arcs', arcs={k: list(v) for k, v in self.arcs.items()},
+                       all_arcs=st['steering']['arcs'])
+        missing = sorted({k for k, _, _ in self.plan if family_of(k) == ARC and
+                          k not in self.arcs}) if self.mode == 'drive' else []
+        if missing:
+            return self.finish(3, f'the locomotion node has no {missing} (steering:=true?)')
+        self.phase = 'node_ready'
+
+    def _phase_node_ready(self, st):
+        if node_ready(st):
+            self.event('node_ready', monitors=st.get('monitors'))
+            self.gt_window = []              # settle with the locomotion node up
+            self.phase = 'settle'
 
     def _phase_settle(self, st):
         w = self.gt_window
@@ -453,17 +509,25 @@ class Driver:
                 'command_rejections'))
         elif rej != self.arm_rejections:
             return self.live_stop('command_rejected', rejections=st.get('command_rejections'))
-        fam, sign, n = self.plan[self.seg_i]
+        kind, sign, n = self.plan[self.seg_i]
+        fam = family_of(kind)
         counter = self._counter(fam)
         if self.seg_c0 is None:
             self.seg_c0 = counter
-            self.event('segment_start', index=self.seg_i, family=fam, direction=sign, cycles=n,
-                       counter=counter)
-        self.cmd_pub.publish(self._command(fam, sign))
+            self.event('segment_start', index=self.seg_i, family=fam, segment=kind, direction=sign,
+                       cycles=n, counter=counter)
+        self.cmd_pub.publish(self._command(kind, sign))
         target = self.seg_c0 + sign * n
         if last_phase_in_flight(st, fam, sign, counter, target, self.levels['n_phases']):
             self.event('segment_last_phase', index=self.seg_i, counter=counter)
             self.seg_i, self.seg_c0 = self.seg_i + 1, None
+            if self.seg_i < len(self.plan) and family_of(self.plan[self.seg_i][0]) == fam:
+                # the next curve shares this counter, which reaches `target` only when the phase
+                # in flight ends
+                self.seg_c0 = target
+                nk, ns, nn = self.plan[self.seg_i]
+                self.event('segment_start', index=self.seg_i, family=fam, segment=nk, direction=ns,
+                           cycles=nn, counter=target)
             if self.seg_i == len(self.plan):
                 self.cmd_pub.publish(self.Twist())
                 self.phase = 'stopping'
@@ -578,7 +642,8 @@ def main(argv=None):
     ap.add_argument('--goal', action='append', type=parse_goal,
                     help='map-frame goal X,Y[,YAW] (nav; repeat for a sequence)')
     ap.add_argument('--plan', type=parse_plan, default=None,
-                    help="drive plan, e.g. 'w3,t3,w3,t-3,w2' (the default)")
+                    help="drive plan, e.g. 'w3,t3,w3,t-3,w2' (the default); l r L R: curves "
+                         '(steering:=true)')
     ap.add_argument('--level', type=int, default=-1, help='level index (default: fastest)')
     ap.add_argument('--max-travel-m', type=float, default=1.0)
     ap.add_argument('--wall-cap-s', type=float, default=90 * 60.0)

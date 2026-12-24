@@ -164,7 +164,8 @@ class LocomotionNode:
     """Owns the rclpy node, its interfaces and the session. Construct, spin its executor, close."""
 
     def __init__(self, cfg, library, context=None, node_name=c55.NODE_NAME, evidence_dir=None,
-                 clock=time.monotonic, turn_library=None, turn_config=None):
+                 clock=time.monotonic, turn_library=None, turn_config=None, arc_library=None,
+                 steer_config=None):
         import rclpy
         from geometry_msgs.msg import Twist
         from sensor_msgs.msg import JointState
@@ -180,6 +181,8 @@ class LocomotionNode:
         allowed = library.fingerprints
         if turn_library is not None:          # opt-in turning: its validated goals too
             allowed = allowed | turn_library.fingerprints
+        if arc_library is not None:           # opt-in steering
+            allowed = allowed | arc_library.fingerprints
         try:
             if c55.M55_LOCOMOTION_DISPATCH_ENABLED:
                 self.transport = RclpyPhaseTransport(n, cfg, allowed)
@@ -187,7 +190,9 @@ class LocomotionNode:
                 self.transport = loc.ShadowTransport(allowed)
             self.session = loc.LocomotionSession(cfg, library, self.transport,
                                                  turn_library=turn_library,
-                                                 turn_config=turn_config)
+                                                 turn_config=turn_config,
+                                                 arc_library=arc_library,
+                                                 steer_config=steer_config)
             self.String = String
             self.status_pub = n.create_publisher(String, c55.STATUS_TOPIC, 10)
             n.create_subscription(Twist, cfg.command.topic, self._on_twist, 10)
@@ -219,6 +224,11 @@ class LocomotionNode:
                     json.dump({'turn_config': turn_config.to_dict(),
                                'turn_library': turn_library.describe(),
                                'non_claims': list(c55.NON_CLAIMS)}, f, indent=1, sort_keys=True)
+            if arc_library is not None:
+                with open(os.path.join(evidence_dir, 'arc_library.json'), 'w') as f:
+                    json.dump({'steer_config': steer_config.to_dict(),
+                               'arc_library': arc_library.describe(),
+                               'non_claims': list(c55.NON_CLAIMS)}, f, indent=1, sort_keys=True)
         n.get_logger().info(
             f'{c55.MILESTONE} locomotion node up in {self.transport.mode.upper()} mode '
             f'(dispatch gate {c55.M55_LOCOMOTION_DISPATCH_ENABLED}); levels '
@@ -227,6 +237,10 @@ class LocomotionNode:
             n.get_logger().info(
                 f'in-place turning ENABLED (--turning): yaw levels '
                 f'{[round(v, 5) for v in turn_library.speeds_m_s]} rad/s')
+        if arc_library is not None:
+            n.get_logger().info(
+                'steering while walking ENABLED (--steering): arcs (mm/s, rad/s) '
+                f'{[(round(v * 1000, 2), round(w, 5)) for v, w in arc_library.arcs]}')
         if self.transport.mode == 'shadow':
             n.get_logger().warning(c55.M55_DISPATCH_DISABLED_MESSAGE)
 
@@ -330,7 +344,14 @@ def parse_args(argv):
     p.add_argument('--turning', action='store_true',
                    help='also build the opt-in in-place turning gait (config m55_turning.yaml) '
                         'and accept pure angular.z commands; without it angular.z is rejected')
-    return p.parse_args(argv)
+    p.add_argument('--steering', action='store_true',
+                   help='with --turning: also build the opt-in gait along curves (config '
+                        'm55_steering.yaml) and accept linear.x together with angular.z; '
+                        'without it such a command is rejected')
+    args = p.parse_args(argv)
+    if args.steering and not args.turning:
+        p.error('--steering needs --turning')
+    return args
 
 
 def main(argv=None):
@@ -350,12 +371,21 @@ def main(argv=None):
               f'templates ({len(tcfg.yaw_levels_rad)} levels, ~15 s each) ...', flush=True)
         turn_library = loc.build_turn_library(cfg, tcfg,
                                               progress=lambda m: print('  ' + m, flush=True))
+    arc_library = scfg = None
+    if args.steering:
+        scfg = loc.load_steer_config(cfg)
+        print(f'{c55.MILESTONE}: --steering: building and validating the arc templates '
+              f'({len(scfg.arcs)} arcs, ~20 s each) ...', flush=True)
+        arc_library = loc.build_arc_library(cfg, scfg,
+                                            progress=lambda m: print('  ' + m, flush=True))
     rclpy.init(args=sys.argv if argv is None else argv)
     node = None
     try:
         # opt-in turning only: without --turning the node is constructed exactly as before
         turning = {} if turn_library is None else {'turn_library': turn_library,
                                                    'turn_config': tcfg}
+        if arc_library is not None:
+            turning.update(arc_library=arc_library, steer_config=scfg)
         node = LocomotionNode(cfg, library, evidence_dir=args.evidence_dir or None, **turning)
         executor = SingleThreadedExecutor()
         executor.add_node(node.node)

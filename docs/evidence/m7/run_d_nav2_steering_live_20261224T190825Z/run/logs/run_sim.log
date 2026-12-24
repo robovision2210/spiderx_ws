@@ -1,0 +1,5 @@
+[run_sim 19:08:25] display :77 pid 8654; launch fortress_m9_navigation.launch.py map:=/root/spiderx_live_20261214T090627Z/run_a_m8/driver/map.yaml steering:=true evidence_dir:=/root/spiderx_live_20261214T090627Z/run_steer_d/node pid/pgid 8676
+[run_sim 19:45:41] driver exit 0
+[run_sim 19:45:41] SIGINT to the launch process group
+[run_sim 19:45:43] launch process group gone
+[run_sim 19:45:43] SIGTERM to Xvfb 8654

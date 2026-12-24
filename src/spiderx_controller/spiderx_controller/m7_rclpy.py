@@ -154,10 +154,13 @@ class CmdAdapterNode:
                 self.levels_problem = ('the locomotion node runs without --turning: '
                                        'in-place turning is unavailable')
                 return
+            steering = st.get('steering')        # only with --steering
+            arcs = None if not steering else [(a['speed_m_s'], a['rate_rad_s'])
+                                              for a in steering['arcs']]
             opt = {k: self.p[k] or None for k in ('min_walk_m_s', 'min_turn_rad_s')}
             self.adapter = ca.CmdAdapter(walk, turning['rates_rad_s'], opt['min_walk_m_s'],
                                          opt['min_turn_rad_s'], self.p['max_walk_curvature'],
-                                         self.p['timeout_s'])
+                                         self.p['timeout_s'], arcs=arcs)
         except (ValueError, KeyError, TypeError) as e:
             self.levels_problem = f'unusable locomotion status: {e!r}'
             return

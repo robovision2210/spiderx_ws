@@ -88,10 +88,16 @@ def _args(ld):
     return {e.name: e.default_value for e in ld.entities if isinstance(e, DeclareLaunchArgument)}
 
 
+def _steering_is_opt_in_and_passed_on(ld):
+    assert _text(_args(ld)['steering']) == 'false'
+    (_, args), = _includes(ld)
+    assert args['steering'] == "LaunchConfig('steering')"
+
+
 # ==================================================================== M7: odometry bench
 def test_m7_includes_the_walking_bench_with_turning_and_the_navigation_frames():
     ld = _launch('fortress_m7_odometry.launch.py')
-    assert set(_args(ld)) == {'rviz', 'headless', 'evidence_dir'}
+    assert set(_args(ld)) == {'rviz', 'headless', 'evidence_dir', 'steering'}
     kinds = [type(e).__name__ for e in ld.entities]
     sets = [e for e in ld.entities if isinstance(e, SetLaunchConfiguration)]
     assert len(sets) == 1 and _text(sets[0].name) == 'navigation' \
@@ -100,6 +106,7 @@ def test_m7_includes_the_walking_bench_with_turning_and_the_navigation_frames():
     assert kinds.index('SetLaunchConfiguration') < kinds.index('IncludeLaunchDescription')
     (loc, args), = _includes(ld)
     assert loc == 'fortress_m55_walking.launch.py' and args['turning'] == 'true'
+    _steering_is_opt_in_and_passed_on(ld)
     nodes = _nodes(ld)
     assert set(nodes) == {('ros_gz_bridge', 'parameter_bridge'),
                           ('spiderx_controller', 'm7_leg_odometry_node'),
@@ -134,6 +141,7 @@ def test_m8_adds_slam_toolbox_on_base_footprint():
     ld = _launch('fortress_m8_slam.launch.py')
     (loc, _), = _includes(ld)
     assert loc == 'fortress_m7_odometry.launch.py'
+    _steering_is_opt_in_and_passed_on(ld)
     nodes = _nodes(ld)
     assert set(nodes) == {('slam_toolbox', 'sync_slam_toolbox_node')}
     files, values = _params(nodes[('slam_toolbox', 'sync_slam_toolbox_node')])
@@ -148,7 +156,9 @@ def test_m8_adds_slam_toolbox_on_base_footprint():
 def test_m9_needs_a_map_and_starts_localization_navigation_and_the_adapter():
     ld = _launch('fortress_m9_navigation.launch.py')
     args = _args(ld)
-    assert set(args) == {'map', 'rviz', 'headless', 'evidence_dir'} and args['map'] is None
+    assert set(args) == {'map', 'rviz', 'headless', 'evidence_dir', 'steering'} and \
+        args['map'] is None
+    _steering_is_opt_in_and_passed_on(ld)
     (loc, _), = _includes(ld)
     assert loc == 'fortress_m7_odometry.launch.py'
     nodes = _nodes(ld)

@@ -9,7 +9,8 @@ Includes fortress_m7_odometry.launch.py and adds:
     (NavFn) and bt_navigator (spiderx_navigation behavior_tree/spiderx_sim_navigate.xml), with
     spiderx_navigation config/nav2_sim.yaml;
   * the command adapter (spiderx_controller m7_nav_cmd_adapter): /cmd_vel_nav -> /cmd_vel, pure
-    walking or pure in-place turning at the locomotion node's levels.
+    walking or pure in-place turning at the locomotion node's levels, and with steering:=true
+    also walking along the node's curves.
 
 Nothing here arms the locomotion node or sends a goal: a run driver does both. Enables nothing.
 """
@@ -42,6 +43,7 @@ def generate_launch_description():
             'rviz': LaunchConfiguration('rviz'),
             'headless': LaunchConfiguration('headless'),
             'evidence_dir': LaunchConfiguration('evidence_dir'),
+            'steering': LaunchConfiguration('steering'),
         }.items(),
     )
     nodes = [
@@ -80,5 +82,7 @@ def generate_launch_description():
                               description='true: Gazebo server only (EGL rendering).'),
         DeclareLaunchArgument('evidence_dir', default_value='',
                               description='the locomotion node writes its evidence here'),
+        DeclareLaunchArgument('steering', default_value='false',
+                              description='true: opt-in walking along curves (--steering)'),
         odometry,
     ] + nodes)

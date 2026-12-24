@@ -1,0 +1,67 @@
+{
+ "arm_gt": {
+  "pitch": 9.05519355853964e-11,
+  "roll": 1.535858360213579e-07,
+  "tilt": 1.534168443230839e-07,
+  "x": 5.926078396066841e-12,
+  "y": -9.286383118499836e-09,
+  "yaw": -2.1059321747131606e-11,
+  "z": 0.0545006864874083
+ },
+ "counts": {},
+ "done": [
+  0,
+  "complete"
+ ],
+ "goal_results": [
+  {
+   "index": 0,
+   "status": 4,
+   "wall_s": 297.6752721720004
+  },
+  {
+   "index": 1,
+   "status": 4,
+   "wall_s": 733.0734348509995
+  },
+  {
+   "index": 2,
+   "status": 4,
+   "wall_s": 569.067257056
+  }
+ ],
+ "goals": [
+  [
+   0.051,
+   0.198,
+   1.5708
+  ],
+  [
+   -0.199,
+   0.198,
+   3.1416
+  ],
+  [
+   -0.449,
+   0.118,
+   3.1416
+  ]
+ ],
+ "gt_bad_samples": 0,
+ "levels": {
+  "n_phases": 9,
+  "turn": 0.012875536480686695,
+  "walk": 0.00234375
+ },
+ "map_saved": null,
+ "mode": "nav",
+ "non_claims": [
+  "simulation only",
+  "not hardware",
+  "not human operation"
+ ],
+ "plan": null,
+ "schema": "spiderx.m7.run/1",
+ "segments_completed": null,
+ "wall_s": 2235.957111623
+}

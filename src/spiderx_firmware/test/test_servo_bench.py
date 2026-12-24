@@ -207,8 +207,9 @@ def test_after_a_fault_the_old_motion_does_not_resume(bench):
     b.wait_active()
     b.start_move('rf_hip', 0.5, 30)  # still running long after the fault
     b.until(lambda: states() == ['unconfigured'], 40, 'the hardware to stop')
-    assert ('FAULT, torque off: reading the servos failed 3 times in a row'
-            in b.log.read_text())
+    # The log passes through ros2 launch, so its line can arrive after the service's answer.
+    b.until(lambda: 'FAULT, torque off: reading the servos failed 3 times in a row'
+            in b.log.read_text(), 10, 'the fault in the log')
 
     active = State(id=State.PRIMARY_STATE_ACTIVE, label='active')
     assert b.call(SetHardwareComponentState, 'set_hardware_component_state',

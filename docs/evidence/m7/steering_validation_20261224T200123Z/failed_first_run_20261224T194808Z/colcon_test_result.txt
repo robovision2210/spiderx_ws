@@ -1,0 +1,64 @@
+/root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/Testing/20261224-1958/Test.xml: 3 tests, 0 errors, 1 failure, 0 skipped
+- test_servo_bench
+  <<< failure message
+    -- run_test.py: invoking following command in '/root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware':
+     - /opt/mm/root/envs/humble/bin/python3 -u -m pytest /home/user/spiderx_suite/src/spiderx_firmware/test/test_servo_bench.py -o cache_dir=/root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/ament_cmake_pytest/test_servo_bench/.cache --junit-xml=/root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/test_results/spiderx_firmware/test_servo_bench.xunit.xml --junit-prefix=spiderx_firmware
+    ============================= test session starts ==============================
+    platform linux -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0
+    cachedir: /root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/ament_cmake_pytest/test_servo_bench/.cache
+    rootdir: /home/user/spiderx_suite/src/spiderx_firmware/test
+    collected 7 items
+    
+    ../../../../home/user/spiderx_suite/src/spiderx_firmware/test/test_servo_bench.py . [ 14%]
+    ...F..                                                                   [100%]
+    
+    =================================== FAILURES ===================================
+    ______________ test_after_a_fault_the_old_motion_does_not_resume _______________
+    
+    bench = <function bench.<locals>.start at 0x7f12277605e0>
+    
+        def test_after_a_fault_the_old_motion_does_not_resume(bench):
+            """The bus dies during a move. ros2_control leaves the trajectory controller active, so the
+            servo system itself must not follow the old trajectory once the hardware is activated again.
+            """
+            b = bench('virtual_fail_after_s:=10.0')
+        
+            def states():
+                parts = b.call(ListHardwareComponents, 'list_hardware_components').component
+                return [p.state.label for p in parts]
+            b.wait_active()
+            b.start_move('rf_hip', 0.5, 30)  # still running long after the fault
+            b.until(lambda: states() == ['unconfigured'], 40, 'the hardware to stop')
+    >       assert ('FAULT, torque off: reading the servos failed 3 times in a row'
+                    in b.log.read_text())
+    E       AssertionError: assert 'FAULT, torque off: reading the servos failed 3 times in a row' in '[INFO] [launch]: All log files can be found below /tmp/pytest-of-root/pytest-259/test_after_a_fault_the_old_mot0/ros_...ros2_control_node-2] [INFO] [1798142313.863691589] [servo_bench.leg_trajectory_controller]: Accepted new action goal\n'
+    E        +  where '[INFO] [launch]: All log files can be found below /tmp/pytest-of-root/pytest-259/test_after_a_fault_the_old_mot0/ros_...ros2_control_node-2] [INFO] [1798142313.863691589] [servo_bench.leg_trajectory_controller]: Accepted new action goal\n' = read_text()
+    E        +    where read_text = PosixPath('/tmp/pytest-of-root/pytest-259/test_after_a_fault_the_old_mot0/launch.log').read_text
+    E        +      where PosixPath('/tmp/pytest-of-root/pytest-259/test_after_a_fault_the_old_mot0/launch.log') = <test_servo_bench.Bench object at 0x7f12279eaed0>.log
+    
+    /home/user/spiderx_suite/src/spiderx_firmware/test/test_servo_bench.py:210: AssertionError
+    =============================== warnings summary ===============================
+    test_servo_bench.py::test_moves_and_stops_at_the_soft_limit
+      /opt/mm/root/envs/humble/lib/python3.11/site-packages/lark/utils.py:163: DeprecationWarning: module 'sre_parse' is deprecated
+        import sre_parse
+    
+    test_servo_bench.py::test_moves_and_stops_at_the_soft_limit
+      /opt/mm/root/envs/humble/lib/python3.11/site-packages/lark/utils.py:164: DeprecationWarning: module 'sre_constants' is deprecated
+        import sre_constants
+    
+    -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+    - generated xml file: /root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/test_results/spiderx_firmware/test_servo_bench.xunit.xml -
+    =========================== short test summary info ============================
+    FAILED ../../../../home/user/spiderx_suite/src/spiderx_firmware/test/test_servo_bench.py::test_after_a_fault_the_old_motion_does_not_resume
+    =================== 1 failed, 6 passed, 2 warnings in 22.22s ===================
+    -- run_test.py: return code 1
+    -- run_test.py: verify result file '/root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/test_results/spiderx_firmware/test_servo_bench.xunit.xml'
+  >>>
+/root/spiderx_steer_fresh_20261224T194808Z/build/spiderx_firmware/test_results/spiderx_firmware/test_servo_bench.xunit.xml: 7 tests, 0 errors, 1 failure, 0 skipped
+- spiderx_firmware.test_servo_bench test_after_a_fault_the_old_motion_does_not_resume
+  <<< failure message
+    AssertionError: assert 'FAULT, torque off: reading the servos failed 3 times in a row' in '[INFO] [launch]: All log files can be found below /tmp/pytest-of-root/pytest-259/test_after_a_fault_the_old_mot0/ros_...ros2_control_node-2] [INFO] [1798142313.863691589] [servo_bench.leg_trajectory_controller]: Accepted new action goal\n'
+    [+3 more lines; full report in element text]
+  >>>
+
+Summary: 2199 tests, 0 errors, 2 failures, 0 skipped

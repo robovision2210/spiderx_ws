@@ -54,6 +54,15 @@ In-place turning (opt-in; the node's --turning, config m55_turning.yaml)
 * The family changes only at a cycle boundary (the shared neutral stance), like a speed level.
 * Without --turning the library, the mapping, the events and the status are exactly the above.
 
+Walking along a curve (opt-in on top of turning; the node's --steering, config m55_steering.yaml)
+-------------------------------------------------------------------------------------------------
+* A third gait family (ArcLibrary): validated cycles along circular arcs, left and right, walked
+  forward or (the same phases in reverse time) backward.
+* /cmd_vel with linear.x AND angular.z selects an arc (m55_command); without --steering such a
+  command stays rejected.
+* The family and the arc change only at a cycle boundary, like every other family and level.
+* Without --steering everything is exactly as described above.
+
 Shadow mode (m55_contract.M55_LOCOMOTION_DISPATCH_ENABLED = False, the only mode in this build):
 the same state machine runs against ShadowTransport, which verifies and records every goal the
 session would send and reports it complete after its planned duration. Continuity is then checked
@@ -373,6 +382,73 @@ def load_turn_config(cfg, config_dir=None):
     return parse_turn_config(yaml.safe_load(raw), cfg, hashlib.sha256(raw).hexdigest())
 
 
+# ================================================= walking along a curve (opt-in, needs turning)
+STEER_CONFIG_SCHEMA = 'spiderx.m55.steering/1'
+STEER_CONFIG_FILE = 'm55_steering.yaml'
+
+
+@dataclass(frozen=True)
+class SteerConfig:
+    """The opt-in arcs (m55_steering.yaml): one arc length per cycle and the yaw per cycle, each
+    built as a left and a right curve. Every other gait value is the main config's gait section."""
+    stride_m: float
+    yaw_levels_rad: tuple
+    status: str
+    sha256: str = None
+
+    @property
+    def arcs(self):
+        """((stride_m, signed yaw_rad), ...) from the tightest right to the tightest left arc."""
+        return tuple((self.stride_m, y) for y in
+                     sorted([-v for v in self.yaw_levels_rad] + list(self.yaw_levels_rad)))
+
+    def to_dict(self):
+        return {'schema': STEER_CONFIG_SCHEMA, 'status': self.status, 'sha256': self.sha256,
+                'stride_m': self.stride_m, 'yaw_levels_rad': list(self.yaw_levels_rad)}
+
+
+def arc_params(cfg, stride_m, yaw_rad):
+    g = cfg.gait
+    return cr.ArcParams(
+        stride_m=float(stride_m), yaw_rad=float(yaw_rad), lift_m=g.lift_m,
+        min_shift_s=g.min_shift_s, min_swing_s=g.min_swing_s, design_margin_m=g.design_margin_m,
+        min_margin_m=g.min_margin_m, max_joint_speed_rad_s=g.max_joint_speed_rad_s,
+        speed_use=g.speed_use, point_dt_s=g.point_dt_s, check_dt_s=g.check_dt_s,
+        spline_tolerance_rad=g.spline_tolerance_rad)
+
+
+def parse_steer_config(data, cfg, sha256=None):
+    """Strictly validated SteerConfig, checked against the main config `cfg`."""
+    if not isinstance(data, dict):
+        raise LocomotionError('the M5.5 steering config must be a mapping')
+    expected = {'schema', 'status', 'stride_m', 'yaw_levels_rad'}
+    if set(data) != expected:
+        raise LocomotionError(f'steering config keys {sorted(data)} != {sorted(expected)}')
+    if data['schema'] != STEER_CONFIG_SCHEMA:
+        raise LocomotionError(f'schema {data["schema"]!r} != {STEER_CONFIG_SCHEMA!r}')
+    if data['status'] != 'provisional':
+        raise LocomotionError('steering status must be "provisional" until acceptance evidence '
+                              'exists')
+    stride = _value('steering', 'stride_m', _POS, data['stride_m'])
+    levels = _value('steering', 'yaw_levels_rad', _LEVELS, data['yaw_levels_rad'])
+    if stride > max(cfg.gait.stride_levels_m):
+        raise LocomotionError('steering.stride_m must not exceed the longest walking stride')
+    out = SteerConfig(stride, levels, data['status'], sha256)
+    try:
+        for s, y in out.arcs:
+            arc_params(cfg, s, y).check()
+    except cr.CrawlError as e:
+        raise LocomotionError(f'steering: {e}') from None
+    return out
+
+
+def load_steer_config(cfg, config_dir=None):
+    path = os.path.join(os.path.dirname(config_path(config_dir)), STEER_CONFIG_FILE)
+    with open(path, 'rb') as f:
+        raw = f.read()
+    return parse_steer_config(yaml.safe_load(raw), cfg, hashlib.sha256(raw).hexdigest())
+
+
 # ======================================================================== phase goals
 def _r(x):
     return round(float(x), 9)
@@ -448,7 +524,7 @@ class PhaseLibrary:
         if any(not isinstance(getattr(t, 'params', None), self.PARAMS) for t in templates):
             raise LocomotionError(f'templates must be built from m55_crawl.'
                                   f'{self.PARAMS.__name__}')
-        temps = sorted(templates, key=lambda t: t.params.stride_m)
+        temps = sorted(templates, key=self._order)
         first = temps[0]
         if not (_number(lead_s) and lead_s > 0):
             raise LocomotionError('lead_s must be > 0')
@@ -484,14 +560,31 @@ class PhaseLibrary:
         # nominal speed including the per-phase lead-in (result latency is not included)
         self.speeds_m_s = [t.params.stride_m / (t.cycle_s + self.n_phases * self.lead_s)
                            for t in temps]
-        if any(b <= a for a, b in zip(self.speeds_m_s, self.speeds_m_s[1:])):
-            raise LocomotionError(f'level speeds {self.speeds_m_s} are not strictly increasing')
+        self._check_levels()
         self.goals = {}
         for level, t in enumerate(temps):
             for k in range(self.n_phases):
                 for direction in (1, -1):
                     self.goals[(level, k, direction)] = self._make(level, t, k, direction)
         self.fingerprints = frozenset(g.fingerprint for g in self.goals.values())
+
+    @staticmethod
+    def _order(t):
+        """Sort key of the levels."""
+        return t.params.stride_m
+
+    def _check_levels(self):
+        if any(b <= a for a, b in zip(self.speeds_m_s, self.speeds_m_s[1:])):
+            raise LocomotionError(f'level speeds {self.speeds_m_s} are not strictly increasing')
+
+    def body_step(self, goal):
+        """The planned body motion (dx, dy, dyaw) of one of this library's goals, in base_link at
+        the goal's start (a walking template plans no yaw)."""
+        b = self.templates[goal.level].boundary_body
+        (x0, y0, a0), (x1, y1, a1) = ((*p, 0.0) if len(p) == 2 else p
+                                      for p in (b[goal.b_from], b[goal.b_to]))
+        c, s = math.cos(a0), math.sin(a0)
+        return (c * (x1 - x0) + s * (y1 - y0), -s * (x1 - x0) + c * (y1 - y0), a1 - a0)
 
     def _make(self, level, t, k, direction):
         i0, i1 = t.boundaries[k], t.boundaries[k + 1]
@@ -612,6 +705,62 @@ def build_turn_library(cfg, tcfg, designer=None, progress=None):
     return TurnLibrary(temps, cfg.dispatch.phase_lead_s)
 
 
+class ArcLibrary(PhaseLibrary):
+    """Every dispatchable phase goal along an ARC (opt-in), from validated forward m55_crawl arc
+    templates. Same structure, checks and fingerprints as PhaseLibrary: direction +1 = forward
+    along the arc, -1 = backward along it. Its levels are the arcs, ordered by signed yaw per cycle
+    (the tightest right curve first), not by speed."""
+
+    PARAMS = cr.ArcParams
+
+    @staticmethod
+    def _order(t):
+        return t.params.yaw_rad
+
+    def _check_levels(self):
+        yaws = self.yaws_rad
+        if len(set(yaws)) != len(yaws):
+            raise LocomotionError(f'two arcs with the same yaw per cycle: {yaws}')
+
+    @property
+    def yaws_rad(self):
+        return [t.params.yaw_rad for t in self.templates]
+
+    @property
+    def arcs(self):
+        """[(speed m/s, signed yaw rate rad/s)] per level, forward, including the lead-ins."""
+        return [(v, t.params.yaw_rad / (t.cycle_s + self.n_phases * self.lead_s))
+                for v, t in zip(self.speeds_m_s, self.templates)]
+
+    def describe(self):
+        return {'family': 'arc',
+                'levels': [{'level': i, 'stride_m': t.params.stride_m,
+                            'yaw_rad': t.params.yaw_rad, 'curvature_1_m': t.params.curvature_1_m,
+                            'cycle_s': t.cycle_s, 'speed_m_s': v, 'rate_rad_s': w,
+                            'center_m': t.report.get('center_m'),
+                            'min_static_margin_m': t.report.get('min_static_margin_m'),
+                            'max_joint_speed_rad_s': t.report.get('max_joint_speed_rad_s'),
+                            'phase_durations_s': t.report.get('phase_durations_s')}
+                           for i, (t, (v, w)) in enumerate(zip(self.templates, self.arcs))],
+                'phases_per_cycle': self.n_phases,
+                'phase_sequence': [list(x) for x in self.templates[0].phase_info],
+                'lead_s': self.lead_s, 'goals': len(self.goals),
+                'joint_names': list(self.joint_names)}
+
+
+def build_arc_library(cfg, scfg, designer=None, progress=None):
+    """Design and validate one template per arc (~20 s each), then the ArcLibrary. Raises
+    CrawlError if any arc fails validation."""
+    designer = designer or cr.load_designer()
+    temps = []
+    for stride, yaw in scfg.arcs:
+        if progress:
+            progress(f'designing and validating the {stride * 1000:.0f} mm, {yaw:+.2f} rad arc '
+                     f'template')
+        temps.append(cr.build_arc_template(designer, arc_params(cfg, stride, yaw)))
+    return ArcLibrary(temps, cfg.dispatch.phase_lead_s)
+
+
 # ======================================================================== transports
 class ShadowTransport:
     """Gate-False transport: verifies and RECORDS each goal, reports it complete once its planned
@@ -722,10 +871,13 @@ class LocomotionSession:
     gait family whose cycles start and end in the same neutral stance. The family (like the
     speed level) changes only at a cycle boundary (b = 0). A request for the other family while
     mid-cycle first finishes the current family's cycle: in the direction in flight, or, from
-    rest, along the fewest phases (as `home`). Without turn_library nothing here changes."""
+    rest, along the fewest phases (as `home`). Without turn_library nothing here changes.
+
+    Opt-in arcs on top of turning (arc_library and steer_config given; the node's --steering): a
+    third family with the same rules. Its levels are the arcs."""
 
     def __init__(self, cfg, library, transport, log_size=500, turn_library=None,
-                 turn_config=None):
+                 turn_config=None, arc_library=None, steer_config=None):
         if transport.mode not in ('shadow', 'dispatch'):
             raise LocomotionError(f'unknown transport mode {transport.mode!r}')
         if transport.mode == 'dispatch' and not c55.M55_LOCOMOTION_DISPATCH_ENABLED:
@@ -739,27 +891,30 @@ class LocomotionSession:
             if not isinstance(turn_library, TurnLibrary) or type(library) is not PhaseLibrary:
                 raise LocomotionError('turn_library must be a TurnLibrary (and library the '
                                       'walking PhaseLibrary)')
-            if turn_library.joint_names != library.joint_names or \
-                    turn_library.n_phases != library.n_phases:
-                raise LocomotionError('the turning and walking libraries differ in joints or '
-                                      'phases per cycle')
-            a, b = turn_library.boundary_positions(0, 0), library.boundary_positions(0, 0)
-            if max(abs(a[n] - b[n]) for n in library.joint_names) > \
-                    PhaseLibrary.NEUTRAL_TOLERANCE_RAD:
-                raise LocomotionError('the turning and walking cycles start in different '
-                                      'neutral stances')
-            if turn_library.fingerprints & library.fingerprints:
-                raise LocomotionError('a turning goal duplicates a walking goal')
+            self._check_family(turn_library, 'turning', [library])
             yaw = {'yaw_rates_rad_s': turn_library.speeds_m_s,
                    'yaw_deadband_rad_s': turn_config.yaw_deadband_rad_s}
+        if (arc_library is None) != (steer_config is None):
+            raise LocomotionError('steering needs both arc_library and steer_config')
+        if arc_library is not None:
+            if turn_library is None:
+                raise LocomotionError('steering needs turning (turn_library and turn_config)')
+            if not isinstance(arc_library, ArcLibrary):
+                raise LocomotionError('arc_library must be an ArcLibrary')
+            self._check_family(arc_library, 'arc', [library, turn_library])
+            yaw['arcs'] = arc_library.arcs
         self.cfg = cfg
         self.lib = library
         self.turn_lib = turn_library
         self.turn_cfg = turn_config
+        self.arc_lib = arc_library
+        self.steer_cfg = steer_config
         self.family = cmd.WALK            # the gait family of self.level and self.b
         self.rest_family = cmd.WALK       # the family of self.rest
         self.planned_yaw = 0.0            # turning: planned body yaw since start (rad)
         self.turn_cycles = 0
+        self.arc_cycles = 0
+        self.planned_pose = (0.0, 0.0, 0.0)   # steering: planned (x, y, yaw) in base_link at start
         self.transport = transport
         self.shadow = transport.mode == 'shadow'
         self.lease = cmd.CommandLease(
@@ -806,8 +961,24 @@ class LocomotionSession:
         self.log.append({'n': self.n_events, 'wall': wall, 'event': event, 'state': self.state,
                          **detail})
 
+    @staticmethod
+    def _check_family(new, name, others):
+        """A further gait family must share the joints, the phase count and the neutral stance of
+        the walking library (others[0]) and duplicate no goal of the others."""
+        base = others[0]
+        if new.joint_names != base.joint_names or new.n_phases != base.n_phases:
+            raise LocomotionError(f'the {name} and walking libraries differ in joints or '
+                                  f'phases per cycle')
+        a, b = new.boundary_positions(0, 0), base.boundary_positions(0, 0)
+        if max(abs(a[n] - b[n]) for n in base.joint_names) > PhaseLibrary.NEUTRAL_TOLERANCE_RAD:
+            raise LocomotionError(f'the {name} and walking cycles start in different neutral '
+                                  f'stances')
+        if any(new.fingerprints & o.fingerprints for o in others):
+            raise LocomotionError(f'the {name} library duplicates a goal of another family')
+
     def _family_lib(self, family=None):
-        return self.turn_lib if (family or self.family) == cmd.TURN else self.lib
+        return {cmd.TURN: self.turn_lib, cmd.ARC: self.arc_lib}.get(family or self.family,
+                                                                    self.lib)
 
     def _toward_neutral(self):
         """The direction with the fewest phases to the cycle boundary (as `home`)."""
@@ -1147,11 +1318,19 @@ class LocomotionSession:
             self.planned_yaw += g.body_delta[2]
             if cycle_end:
                 self.turn_cycles += g.direction
+        elif record.family == cmd.ARC:
+            if cycle_end:
+                self.arc_cycles += g.direction
         else:
             self.planned_xy = [self.planned_xy[0] + g.body_delta[0],
                                self.planned_xy[1] + g.body_delta[1]]
             if cycle_end:
                 self.cycles += g.direction
+        if self.arc_lib is not None:
+            (x, y, a), (dx, dy, da) = self.planned_pose, \
+                self._family_lib(record.family).body_step(g)
+            c, sn = math.cos(a), math.sin(a)
+            self.planned_pose = (x + c * dx - sn * dy, y + sn * dx + c * dy, a + da)
         if self.shadow:
             self.virtual_q = g.end
         self._event(wall, 'phase_done', b=self.b, phase=g.phase, direction=g.direction)
@@ -1387,6 +1566,16 @@ class LocomotionSession:
                 'turn_cycles': self.turn_cycles, 'planned_yaw_rad': self.planned_yaw,
                 'labels': {'planned_displacement_xy_m': 'walking phases only, summed in '
                                                         'base_link without the planned yaw'}}
+        if self.arc_lib is not None:           # only with steering
+            out['steering'] = {
+                'arcs': [{'level': i, 'stride_m': t.params.stride_m, 'yaw_rad': t.params.yaw_rad,
+                          'speed_m_s': v, 'rate_rad_s': w}
+                         for i, (t, (v, w)) in enumerate(zip(self.arc_lib.templates,
+                                                             self.arc_lib.arcs))],
+                'arc_cycles': self.arc_cycles, 'planned_pose': list(self.planned_pose),
+                'labels': {'planned_pose': 'x, y (m), yaw (rad) of base_link in the frame of '
+                                           'base_link at the first arm, all families; planned, '
+                                           'not measured'}}
         return out
 
 
@@ -1397,4 +1586,6 @@ __all__ = ['LocomotionConfig', 'LocomotionError', 'GoalRefused', 'DispatchDisabl
            'LocomotionSession', 'STATES', 'DISARMED', 'READY', 'STARTING', 'WALKING', 'STOPPING',
            'FAULTED', 'FAULT_REASONS', 'CONFIG_SCHEMA', 'STATUS_SCHEMA', 'GOAL_SCHEMA',
            'TurnConfig', 'TurnLibrary', 'build_turn_library', 'parse_turn_config',
-           'load_turn_config', 'turn_params', 'TURN_CONFIG_SCHEMA', 'TURN_CONFIG_FILE']
+           'load_turn_config', 'turn_params', 'TURN_CONFIG_SCHEMA', 'TURN_CONFIG_FILE',
+           'SteerConfig', 'ArcLibrary', 'build_arc_library', 'parse_steer_config',
+           'load_steer_config', 'arc_params', 'STEER_CONFIG_SCHEMA', 'STEER_CONFIG_FILE']

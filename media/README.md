@@ -56,6 +56,19 @@ Gazebo GUI on Xvfb with Mesa software rendering and no GPU; details in
 *Simulation-only timelapse; not hardware, human operation or real-time speed. Nav2 reported both
 goals SUCCEEDED; by ground truth the robot was 7.6 cm and 9.1 cm from them (tolerance 8 cm).*
 
+## Steering while walking, runs C and D (cloud, 2026-12-24): simulation only
+
+Recorded from the Gazebo GUI like run B's timelapse; details in
+[`m55_steering/README.md`](m55_steering/README.md).
+
+| File | What it shows |
+|---|---|
+| `m55_steering/spiderx_steering_timelapse.mp4`, `.gif` | Run C: SpiderX walks an S along curves under a script |
+| `m55_steering/spiderx_nav2_steering_timelapse.mp4`, `.gif` | Run D: Nav2 drives SpiderX to three goals and steers while walking |
+| `m55_steering/spiderx_steering_path.png`, `spiderx_nav2_steering_path.png` | The walked paths from above, from ground truth |
+
+*Simulation-only timelapses; not hardware, human operation or real-time speed.*
+
 ## Showcase media to capture locally (placeholder)
 
 Capture these on an Ubuntu 22.04 machine with a GPU, then add them here and reference them

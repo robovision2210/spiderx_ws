@@ -24,6 +24,13 @@ command with both linear.x and angular.z is REJECTED (command_combined_unsupport
 cannot walk and turn at once, and the node never picks one for the caller. Without
 yaw_rates_rad_s the mapping is exactly the one above.
 
+Walking along a curve (opt-in on top of turning: a CommandMapper given arcs, i.e. the node started
+with --turning --steering): a command with both linear.x and angular.z maps to a validated arc
+(family ARC) that bends the same way (the sign of angular.z / linear.x; backwards follows the same
+arc in reverse). Never faster than asked in EITHER component: only arcs whose speed is <=
+|linear.x| and whose yaw rate is <= |angular.z| qualify, and the one that turns most is taken. If
+none qualifies the command is valid and means "stop". Without arcs it stays rejected as above.
+
 Lease (operator intent must be renewed): a valid command renews the lease at its RECEIPT time
 (monotonic; Twist has no stamp). If no valid command arrives for lease_s the intent is
 'lease_expired' and the session must stop - the last non-zero command is never kept alive.
@@ -35,7 +42,7 @@ import collections
 import math
 
 FORWARD, REVERSE, STOPPED = 1, -1, 0
-WALK, TURN = 'walk', 'turn'          # gait families (TURN only with yaw_rates_rad_s)
+WALK, TURN, ARC = 'walk', 'turn', 'arc'   # gait families (TURN: yaw_rates_rad_s, ARC: arcs)
 
 # rejection codes (each counted separately)
 NONFINITE = 'command_nonfinite'
@@ -59,10 +66,10 @@ def base_to_rep103(bx, by):
 class Intent:
     """The validated operator request: direction and speed level index (or stop)."""
     direction: int                 # FORWARD, REVERSE or STOPPED (TURN: +1 CCW, -1 CW)
-    level: int = None              # index into the validated speed levels (None when stopped)
+    level: int = None              # index into the family's validated levels (None: stopped)
     requested_m_s: float = 0.0     # |forward speed| asked for (TURN: |yaw rate|, rad/s)
     granted_m_s: float = 0.0       # speed of the chosen level (TURN: rad/s)
-    family: str = WALK             # WALK, or TURN (only with yaw_rates_rad_s)
+    family: str = WALK             # WALK, TURN (yaw_rates_rad_s) or ARC (arcs)
 
     @property
     def moving(self):
@@ -76,7 +83,7 @@ class CommandMapper:
     """Maps one Twist-like command to an Intent, or rejects it with a code."""
 
     def __init__(self, level_speeds_m_s, deadband_m_s, unsupported_tol, yaw_rates_rad_s=None,
-                 yaw_deadband_rad_s=None):
+                 yaw_deadband_rad_s=None, arcs=None):
         speeds = list(level_speeds_m_s)
         if not speeds or any(not (math.isfinite(s) and s > 0) for s in speeds) or \
                 any(b <= a for a, b in zip(speeds, speeds[1:])):
@@ -98,6 +105,18 @@ class CommandMapper:
                 raise ValueError('yaw_deadband_rad_s must exceed unsupported_tol')
             self.yaw_rates = rates
             self.yaw_deadband = float(yd)
+        self.arcs = None                  # [(speed m/s, signed yaw rate rad/s)], forward arcs
+        if arcs is not None:
+            if self.yaw_rates is None:
+                raise ValueError('arcs need yaw_rates_rad_s (steering is on top of turning)')
+            arcs = [tuple(a) for a in arcs]
+            if not arcs or any(len(a) != 2 or not all(math.isfinite(v) for v in a) or
+                               a[0] <= 0 or abs(a[1]) <= self.tol for a in arcs):
+                raise ValueError('every arc needs a speed > 0 and a yaw rate above '
+                                 'unsupported_tol')
+            if len(set(arcs)) != len(arcs):
+                raise ValueError('duplicate arcs')
+            self.arcs = arcs
 
     def map(self, linear, angular):
         """(Intent or None, rejection code or None). linear/angular: (x, y, z) tuples."""
@@ -112,10 +131,12 @@ class CommandMapper:
         if self.yaw_rates is None:
             if abs(wz) > self.tol:
                 return None, UNSUPPORTED_YAW
-        elif abs(wz) > self.tol and abs(vx) > self.tol:
+        elif self.arcs is None and abs(wz) > self.tol and abs(vx) > self.tol:
             return None, COMBINED
         if abs(vz) > self.tol or abs(wx) > self.tol or abs(wy) > self.tol:
             return None, UNSUPPORTED_OTHER
+        if self.arcs is not None and abs(wz) > self.tol and abs(vx) > self.tol:
+            return self._arc(vx, wz), None
         if self.yaw_rates is not None and abs(wz) > self.tol:
             rate = abs(wz)
             if rate < self.yaw_deadband:
@@ -135,6 +156,17 @@ class CommandMapper:
             return Intent(STOPPED, None, speed, 0.0), None
         i = allowed[-1]
         return Intent(FORWARD if vx > 0 else REVERSE, i, speed, self.speeds[i]), None
+
+    def _arc(self, vx, wz):
+        """The Intent for a combined command: the arc that turns most among those that bend the
+        same way and are not faster than asked in either component, else a stop."""
+        speed, rate = abs(vx), abs(wz)
+        allowed = [i for i, (v, w) in enumerate(self.arcs)
+                   if (w > 0) == (vx * wz > 0) and v <= speed + 1e-12 and abs(w) <= rate + 1e-12]
+        if not allowed:
+            return Intent(STOPPED, None, speed, 0.0, ARC)
+        i = max(allowed, key=lambda k: abs(self.arcs[k][1]))
+        return Intent(FORWARD if vx > 0 else REVERSE, i, speed, self.arcs[i][0], ARC)
 
 
 class CommandLease:
@@ -211,4 +243,5 @@ class CommandLease:
 
 __all__ = ['FORWARD', 'REVERSE', 'STOPPED', 'Intent', 'STOP', 'CommandMapper', 'CommandLease',
            'rep103_to_base', 'base_to_rep103', 'NONFINITE', 'UNSUPPORTED_LATERAL',
-           'UNSUPPORTED_YAW', 'UNSUPPORTED_OTHER', 'RATE_EXCEEDED', 'COMBINED', 'WALK', 'TURN']
+           'UNSUPPORTED_YAW', 'UNSUPPORTED_OTHER', 'RATE_EXCEEDED', 'COMBINED', 'WALK', 'TURN',
+           'ARC']

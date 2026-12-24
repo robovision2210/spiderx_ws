@@ -1,22 +1,33 @@
 # SpiderX Feature Status
 
-## At a glance (2026-12-23)
+## At a glance (2026-12-24)
 
 The scope the owner chose, a simulated robot that navigates with Nav2, is done. One human step is open.
 
 | Part | State |
 |---|---|
 | Walking, turning in place, odometry, mapping, localization and Nav2 goals (M5.5, M7–M9) | ✅ Shown in Cloud Gazebo, **simulation only**, driven by scripts and by Nav2 |
+| Steering while walking (M5.5 extension, opt-in) | ✅ Shown in Cloud Gazebo, **simulation only**: an S-shaped walk under a script, and three Nav2 goals |
 | Servo bridge: limits and fault handling for real servos (M10 preparation) | ✅ Tested with **virtual servos only** |
 | A person driving SpiderX with the keyboard (S4e) | ⚪ **Open, needs the owner at a PC.** First the P1 keyboard check, then three steps that each need the owner's go-ahead ([contract](docs/S4E_CONTRACT.md)) |
 | Real robot (M10) | ⚪ **Not started.** Missing: the knee rod, servos and their driver, an IMU, an onboard computer and real masses. No servo at the knee itself (owner decision, 2026-12-23) |
 
-Known limits in simulation: the robot cannot steer while it walks, and Nav2 goal 2 counts as reached
-only by Nav2's own estimate (9.1 cm away by ground truth, against an 8 cm tolerance).
+Known limit in simulation: Nav2 goal 2 counts as reached only by Nav2's own estimate (8.9 cm away by
+ground truth with steering, 9.1 cm without, against an 8 cm tolerance). The tolerance and the position
+estimate set that distance, not the steering.
 
 ## History and details
 
-Last updated on branch `spiderx/m10-servo-bridge` (2026-12-23: servo bridge, tested with virtual servos only). Before that, on branch `spiderx/m7-turning-odometry` (2026-12-16: M7 odometry, M8 SLAM and AMCL, and M9 Nav2 done **in simulation only**; see the section below). Before that, on branch `spiderx/s4e-human-keyboard` (2026-11-19: S4e offline preparation only: a frozen contract ([`docs/S4E_CONTRACT.md`](docs/S4E_CONTRACT.md)), a terminal preflight, an observer that relays and records a person's keys without ever sending one, a scorer and a harness template, tested offline with stubs and in-memory benches; nothing was launched and no person has operated SpiderX through them; human keyboard operation is not validated and home-PC validation is pending; 2026-11-11: S4d-E, the level-2 estop, passed one live simulation attempt, E1–E12 PASS, with the cancel before measurable motion; earlier that day, S4d-M at internal level 2 passed one free-base simulation acceptance attempt, M1–M16 PASS; 2026-11-03: S4c internal level 2 passed one free-base forward/reverse simulation test, so S4c passed at both authorized levels; 2026-11-02: S4c internal level 1 passed one free-base forward/reverse simulation test; earlier that day, S4b level-0 release, boundary reversal, home and lease-loss validation passed; 2026-11-01: S4a level-0 reverse-and-return validation passed; earlier that day, S3 was accepted retrospectively under criteria revision S3-r1, and the S4 plan was written). The M5.5 entries below were first written on branch `claude/spiderx-m55-keyboard-walking` (M5.5 keyboard walking, stacked on the M6.1-A branch `claude/stoic-shannon-ur2mes` @ `41fc10f` (draft PR #17, with the focused-review corrections), on the unmerged M6.1 branch `claude/spiderx-m61-trot-replay` @ `6a7f1f0`, from `main` @ `77fd171`). The M5.5 pull request is deferred until M6.1-A is reviewed. Preserved reports: [`docs/evidence/`](docs/evidence/README.md).
+Last updated on branch `spiderx/m55-steering` (2026-12-24: steering while walking, **in simulation only**). Before that, on branch `spiderx/m10-servo-bridge` (2026-12-23: servo bridge, tested with virtual servos only). Before that, on branch `spiderx/m7-turning-odometry` (2026-12-16: M7 odometry, M8 SLAM and AMCL, and M9 Nav2 done **in simulation only**; see the section below). Before that, on branch `spiderx/s4e-human-keyboard` (2026-11-19: S4e offline preparation only: a frozen contract ([`docs/S4E_CONTRACT.md`](docs/S4E_CONTRACT.md)), a terminal preflight, an observer that relays and records a person's keys without ever sending one, a scorer and a harness template, tested offline with stubs and in-memory benches; nothing was launched and no person has operated SpiderX through them; human keyboard operation is not validated and home-PC validation is pending; 2026-11-11: S4d-E, the level-2 estop, passed one live simulation attempt, E1–E12 PASS, with the cancel before measurable motion; earlier that day, S4d-M at internal level 2 passed one free-base simulation acceptance attempt, M1–M16 PASS; 2026-11-03: S4c internal level 2 passed one free-base forward/reverse simulation test, so S4c passed at both authorized levels; 2026-11-02: S4c internal level 1 passed one free-base forward/reverse simulation test; earlier that day, S4b level-0 release, boundary reversal, home and lease-loss validation passed; 2026-11-01: S4a level-0 reverse-and-return validation passed; earlier that day, S3 was accepted retrospectively under criteria revision S3-r1, and the S4 plan was written). The M5.5 entries below were first written on branch `claude/spiderx-m55-keyboard-walking` (M5.5 keyboard walking, stacked on the M6.1-A branch `claude/stoic-shannon-ur2mes` @ `41fc10f` (draft PR #17, with the focused-review corrections), on the unmerged M6.1 branch `claude/spiderx-m61-trot-replay` @ `6a7f1f0`, from `main` @ `77fd171`). The M5.5 pull request is deferred until M6.1-A is reviewed. Preserved reports: [`docs/evidence/`](docs/evidence/README.md).
+
+**Steering while walking (Cloud, 2026-12-24; opt-in `steering:=true`). SIMULATION ONLY: no hardware, no human operation. The M5.5 gate stays `False` on every pushed commit; runs C and D and two aborted attempts ran from local enabling branches that were never pushed, and the clone was restored to the disabled state and verified after each.** Results: [`docs/M7_M9_SIMULATION_RESULTS.md`](docs/M7_M9_SIMULATION_RESULTS.md) §6; evidence: [`docs/evidence/m7/`](docs/evidence/m7/README.md); video: [`media/m55_steering/`](media/m55_steering/README.md).
+- **Run C.** SpiderX walked an S of nine cycles along curves of 0.6 m and 0.3 m radius, to both sides
+  and once backwards. It stayed within 1.3 mm and 0.0098 rad of the plan, without feedback.
+- **Run D.** Nav2 drove it to three goals and steered while walking. All three were reported
+  SUCCEEDED; by ground truth the robot was 7.9, 8.9 and 6.4 cm from them (tolerance 8 cm).
+- **Aborted attempts.** The run script failed twice before the first step; both faults are fixed and
+  tested offline.
+- **Limits.** Four curves at 2.1–2.3 mm/s, one run each. The keyboard teleop still rejects turning keys.
 
 **M7–M9 in simulation (Cloud, 2026-12-16): turning, odometry, SLAM, AMCL and Nav2. SIMULATION ONLY: no hardware, no human operation. The M5.5 gate stays `False` on every pushed commit; the live runs (A, B and an aborted first attempt at B) ran from local enabling branches that were never pushed, and the clone was restored to the disabled state and verified after each.** Results: [`docs/M7_M9_SIMULATION_RESULTS.md`](docs/M7_M9_SIMULATION_RESULTS.md); evidence: [`docs/evidence/m7/`](docs/evidence/m7/README.md); video: [`media/m9_nav2/`](media/m9_nav2/README.md).
 - **Turning (M5.5 extension, opt-in `--turning`).** In-place turning about the foot centroid at
@@ -38,7 +49,7 @@ Last updated on branch `spiderx/m10-servo-bridge` (2026-12-23: servo bridge, tes
     reached only by Nav2's own estimate.
 - **Limits.**
   - **Speed.** 2.3 mm/s walking and 0.013 rad/s turning.
-  - **Steering.** The gait cannot steer while it walks.
+  - **Steering.** In these runs the gait could not steer while it walked (added on 2026-12-24, above).
   - **Simulation.** The IMU has no bias, and the servos are idealized.
   - **Runs.** One run each.
   - **Builds.** The live builds were incremental.
@@ -271,7 +282,7 @@ The architecture branch was verified **locally** by the owner: 8 packages built,
 | EKF (`spiderx_localization local_localization.launch.py`) | 🟡 Configured for hardware (M10) | The simulation launches run the same `ekf.yaml`; on hardware the IMU and actuator feedback do not exist yet |
 | AMCL + map server for hardware (`global_localization.launch.py`) | 🟡 Configured; hardware placeholder (M10) | Configures and activates with a test map (cloud) |
 | Nav2 for hardware (`spiderx_navigation navigation.launch.py`) | 🟡 Configured; hardware placeholder (M10) | Hardware velocity limits are placeholders; simulation uses `nav2_sim.yaml` |
-| Autonomous navigation | 🟡 **Simulation only**: two short Nav2 goals (M9 run B) | Not on hardware; no dynamic obstacles; the gait cannot steer while it walks |
+| Autonomous navigation | 🟡 **Simulation only**: short Nav2 goals, two without steering (M9 run B) and three with it (run D) | Not on hardware; no dynamic obstacles; goal 2 outside the 8 cm tolerance by ground truth in both runs |
 
 ## Hardware
 

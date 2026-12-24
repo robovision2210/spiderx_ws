@@ -1,0 +1,10 @@
+[rec 18:43:32] GUI camera services up
+[rec 18:50:12] driver reported levels (robot spawned and standing)
+[rec 18:50:12] camera request: pose: {position: {x: 0.75, y: -0.4, z: 0.62}, orientation: {x: -0.264017, y: 0.090719, z: 0.908127, w: 0.312042}}
+data: true
+
+[rec 18:50:17] camera check screenshot saved
+[rec 18:50:17] ffmpeg recording pid 5662
+[rec 19:06:01] disarmed or terminal driver event: stopping ffmpeg
+[rec 19:06:01] final screenshot saved
+[rec 19:06:02] recording stopped: -rw-r--r-- 1 root root 3243840 Dec 24 19:06 /root/spiderx_live_20261214T090627Z/run_steer_c3/../media_steer_c3/raw_2fps.mkv

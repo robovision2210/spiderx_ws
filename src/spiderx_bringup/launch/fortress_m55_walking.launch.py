@@ -19,6 +19,8 @@ its services appear. Simulation development only; no hardware driver, no serial 
 
 turning:=true starts the node with --turning (opt-in in-place turning, m55_turning.yaml; ~15 s
 more per turning level). The default (false) starts it exactly as before.
+steering:=true starts it with --turning --steering (opt-in walking along curves,
+m55_steering.yaml; ~20 s more per curve), whatever `turning` is.
 """
 
 import os
@@ -28,7 +30,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -44,21 +46,35 @@ def generate_launch_description():
         }.items(),
     )
 
+    def is_true(name):                    # as IfCondition: anything else is an error
+        return ["{'true': True, '1': True, 'false': False, '0': False}['",
+                LaunchConfiguration(name), "'.lower()]"]
+    turning = PythonExpression(is_true('turning') + [' or '] + is_true('steering'))
+    turning_only = PythonExpression(is_true('turning') + [' and not '] + is_true('steering'))
+    evidence = ['--evidence-dir', LaunchConfiguration('evidence_dir')]
     locomotion = Node(
         package='spiderx_controller',
         executable='m55_locomotion_node',
         name='spiderx_locomotion',
         output='screen',
-        arguments=['--evidence-dir', LaunchConfiguration('evidence_dir')],
-        condition=UnlessCondition(LaunchConfiguration('turning')),
+        arguments=evidence,
+        condition=UnlessCondition(turning),
     )
     locomotion_turning = Node(
         package='spiderx_controller',
         executable='m55_locomotion_node',
         name='spiderx_locomotion',
         output='screen',
-        arguments=['--evidence-dir', LaunchConfiguration('evidence_dir'), '--turning'],
-        condition=IfCondition(LaunchConfiguration('turning')),
+        arguments=evidence + ['--turning'],
+        condition=IfCondition(turning_only),
+    )
+    locomotion_steering = Node(
+        package='spiderx_controller',
+        executable='m55_locomotion_node',
+        name='spiderx_locomotion',
+        output='screen',
+        arguments=evidence + ['--turning', '--steering'],
+        condition=IfCondition(LaunchConfiguration('steering')),
     )
 
     return LaunchDescription([
@@ -69,7 +85,11 @@ def generate_launch_description():
                               description='directory for the node evidence files (empty: off)'),
         DeclareLaunchArgument('turning', default_value='false',
                               description='true: opt-in in-place turning (--turning)'),
+        DeclareLaunchArgument('steering', default_value='false',
+                              description='true: opt-in walking along curves '
+                                          '(--turning --steering)'),
         bench,
         locomotion,
         locomotion_turning,
+        locomotion_steering,
     ])

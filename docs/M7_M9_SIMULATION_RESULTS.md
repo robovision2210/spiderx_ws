@@ -1,4 +1,4 @@
-# M7–M9 in simulation: turning, odometry, SLAM, AMCL and Nav2
+# M7–M9 in simulation: turning, odometry, SLAM, AMCL, Nav2 and steering
 
 **SIMULATION ONLY.** Everything here ran in Cloud Gazebo Fortress (`spiderx_fortress.sdf`) on a
 4-core VM without a GPU. It used the idealized position-servo model of S2 (gain 1.0,
@@ -20,6 +20,7 @@ time. Evidence: [`docs/evidence/m7/`](evidence/m7/README.md).
 | M8 SLAM | slam_toolbox built a map of `spiderx_fortress.sdf` while the robot walked and turned | run A |
 | M8 AMCL | AMCL localized on that map: within 4.5 mm while the robot walked to goal 1, up to 31 mm after its turn in place | run B |
 | M9 Nav2 | Nav2 drove the robot to two goal positions on that map and reported both SUCCEEDED. By ground truth the robot was 7.6 cm and 9.1 cm from them, against an 8 cm tolerance | run B |
+| M5.5 steering (2026-12-24) | Walking along curves of 0.6 m and 0.3 m radius, to both sides; an S of nine cycles within 1.3 mm and 0.0098 rad of the plan; Nav2 steering to three goals | runs C and D (§6) |
 
 **Run B in brief.** Nav2 drove SpiderX to goal 1, 0.25 m straight ahead. It then turned the
 robot 1.19 rad left in place and walked it to goal 2, 0.25 m to the left of goal 1. Nav2
@@ -28,6 +29,8 @@ against an 8 cm tolerance, so goal 2 counts as reached only by Nav2's own estima
 of the run is in [`media/m9_nav2/`](../media/m9_nav2/README.md).
 
 ## 2. What was added (branch `spiderx/m7-turning-odometry`)
+This section describes runs A and B. §6 describes steering, which came later.
+
 Every addition is opt-in. The default launches, the expanded default descriptions (byte-identical;
 provenance `915125…`), the frozen walking library (54 goals, `library.json` `917fc4d7…`) and the
 keyboard teleop are unchanged.
@@ -151,7 +154,7 @@ wall-time cap.
     turning only at boundary 0.
   - **The turn.** Four turning cycles turned +1.1907 rad and moved `base_footprint` only 1.0 mm.
   - **The last 0.17 m was a straight line.** The remaining 0.11 rad heading error was below RPP's
-    0.35 rad threshold for rotating first, and the gait cannot steer while it walks.
+    0.35 rad threshold for rotating first, and the gait could not steer while it walked (§6 adds that).
   - **Why goal 2 ended 9.1 cm away.** That straight line, combined with AMCL's 2.2 cm error at
     that moment, explains the ground-truth distance.
 - **Localization against ground truth** over 0.290 m net and 1.22 rad turned:
@@ -167,17 +170,71 @@ wall-time cap.
 - **Gait in physics,** again: walking cycles +59.9 mm and turning cycles +0.2976 to +0.2977 rad,
   matching run A.
 
-## 6. Limitations and non-claims
+## 6. Steering while walking: runs C and D (2026-12-24)
+Branch `spiderx/m55-steering`. Opt-in: node flag `--steering` (needs `--turning`), launch argument
+`steering:=true` on the walking, odometry, SLAM and navigation launches. Without it, everything in §2
+behaves as before; the walking and turning libraries are unchanged (`917fc4d7…`, `e407bee1…`).
+
+**What was added.**
+- **Curved walking** (`m55_crawl.py`, `config/m55_steering.yaml`). The crawl's phase sequence, sway
+  rule and validation, with the body moving along an arc about a point beside the robot.
+  - Four curves of 60 mm per cycle: 0.1 rad (radius 0.6 m) and 0.2 rad (0.3 m), left and right. Walking
+    backwards along a curve is the same template reversed.
+  - Speeds are 2.26 mm/s with 0.0038 rad/s, and 2.1 to 2.2 mm/s with 0.0070 to 0.0073 rad/s. Offline, the
+    minimum static margin is 19.4 mm and the peak joint speed 0.225 rad/s.
+- **Commands** (`m55_command.py`). `linear.x` together with `angular.z` selects the curve that bends that
+  way and is no faster than asked in either; if none fits, the robot stops. Without steering the
+  combination is still rejected.
+- **Changes** between curves, straight walking and turning happen at the end of a cycle, without a stop.
+- **Nav2** (`m7_cmd_adapter.py`). The adapter sends the curve or straight walk whose curvature is nearest
+  to Nav2's command. Before, it dropped the angular part.
+- **Tools.** `m7_run.py` plans with curves (`l`, `r`, `L`, `R`), `score_m7.py` scores them against the
+  plan, and `plot_path.py` draws the path.
+
+**Run C: an S under a script**
+([evidence](evidence/m7/run_c_steering_live_20261224T184327Z/README.md)). Gentle left ×1, tight
+left ×2, tight right ×3, gentle right ×1, straight ×1, and backwards along the gentle left curve ×1.
+- **Outcome.** Exit 0, no rejection, no fault. Tilt stayed ≤ 0.0101 rad.
+- **Each curve cycle** moved 59.1 to 59.9 mm and turned within 0.0030 rad of the planned 0.1 or 0.2 rad.
+- **The whole path** stayed within 1.3 mm and 0.0098 rad of the plan, without feedback.
+- **EKF** at the end: 1.4 mm and 0.0011 rad from ground truth.
+- **Two attempts failed first**, both in the run script and both before any motion
+  ([1](evidence/m7/run_c_steering_attempt1_20261224T182458Z/README.md),
+  [2](evidence/m7/run_c_steering_attempt2_20261224T183312Z/README.md)).
+
+**Run D: Nav2 with steering**
+([evidence](evidence/m7/run_d_nav2_steering_live_20261224T190825Z/README.md)). Run B's stack, map and
+two goals, plus a third goal that needs a change of direction.
+- **Outcome.** Exit 0, no rejection, no fault. Nav2 reported all three goals SUCCEEDED.
+- **Distances** of `base_footprint` from each goal when Nav2 reported the result:
+
+  | Goal | By AMCL | By ground truth | Run B, without steering |
+  |---|---|---|---|
+  | 1, 0.25 m ahead | 8.0 cm | 7.9 cm | 7.6 cm |
+  | 2, 0.25 m left of goal 1 | 8.1 cm | **8.9 cm**, outside the 8 cm tolerance | 9.1 cm |
+  | 3, 0.26 m further, needs a curve | 7.9 cm | 6.4 cm | – |
+
+- **Steering worked.** After the turn in place, six of seven walking cycles followed a curve. The robot
+  changed its heading by 0.66 rad between goals 2 and 3 without stopping to turn.
+- **It did not bring goal 2 inside the tolerance.** Nav2 ends a goal when its own estimate comes within
+  8 cm, and AMCL was 1.8 cm off there. Ending closer needs a smaller tolerance or a better estimate.
+
+Timelapses and path pictures: [`media/m55_steering/`](../media/m55_steering/README.md).
+
+## 7. Limitations and non-claims
 - **Simulation only.** Idealized servos, flat ground and Gazebo contacts. The IMU has no bias.
   The walking stack's development monitor reads ground truth, but none of the estimators use it.
-- **One run each.** The turning gait's status stays *provisional* (`m55_turning.yaml`).
+- **One run each.** The turning and curved gaits' status stays *provisional* (`m55_turning.yaml`,
+  `m55_steering.yaml`).
 - **Nav2 scope.**
   - **Goal check.** Goal positions within 0.08 m by Nav2's own estimate, with heading not
-    enforced. By ground truth, goal 2 was 9.1 cm away.
-  - **The test.** Two goals 0.25 m apart on a map of a 6 m room, with no dynamic obstacles.
+    enforced. By ground truth, goal 2 was 9.1 cm away in run B and 8.9 cm in run D.
+  - **The test.** Two goals (run B) or three (run D), about 0.25 m apart, on a map of a 6 m room, with
+    no dynamic obstacles.
   - **Recovery.** No recovery behaviours beyond replanning and clearing the costmaps.
-- **Steering.** The gait cannot steer while it walks. Nav2's heading corrections happen only
-  as whole turning cycles in place (0.1–0.3 rad), so long straight walks drift off the path.
+- **Steering** is opt-in. Four curves exist, in whole cycles of 0.1 or 0.2 rad per 60 mm. Tighter turns
+  still need turning in place, and the keyboard teleop still rejects its turning keys. Without
+  steering, heading corrections happen only as whole turning cycles in place.
 - **Speed.** 2.3 mm/s walking and 0.013 rad/s turning. Nav2's velocity settings are the gait's
   designed levels, which run A's measurements match in simulation. Hardware values belong to
   M10.
@@ -185,7 +242,7 @@ wall-time cap.
   keyboard operation on the owner's PC, is still pending.
 - **Builds.** The live builds were incremental `--symlink-install` builds, not clean builds.
 
-## 7. Roadmap
+## 8. Roadmap
 M7, M8 and M9 are done **in simulation**; see
 [the roadmap](SPIDERX_DEVELOPMENT_ROADMAP.md). M10 (hardware) and S4e (human keyboard operation)
 are not started here.

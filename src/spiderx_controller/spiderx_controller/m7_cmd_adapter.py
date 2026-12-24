@@ -15,6 +15,15 @@ Nav2 command:
         (w is dropped: the robot cannot turn while it walks; heading is corrected by turning)
 * stop  otherwise (zero twist).
 
+With steering (the adapter given the node's arcs; opt-in --turning --steering) the node can also
+walk along a few fixed curves, left and right. A Nav2 command that would be walked (second rule)
+then goes to the arc or the straight walk whose curvature is closest to w / |v|:
+
+* arc   linear.x = sign(v) * the arc's speed, angular.z = sign(w) * the arc's yaw rate
+
+at the arc's own speed, whatever Nav2 asked for. Curvatures between the tightest arc's and
+max_walk_curvature are walked on the tightest arc. Without arcs nothing changes.
+
 Clamping UP to the slowest level makes the robot move when Nav2 asks for any motion above the
 thresholds, at a speed Nav2 did not request; Nav2's progress and goal checkers see the result.
 A Nav2 command older than timeout_s is treated as stop. The adapter publishes at a fixed rate
@@ -28,7 +37,7 @@ evidence measures.
 import math
 
 SCHEMA = 'spiderx.m7.cmd_adapter/1'
-WALK, TURN, STOP = 'walk', 'turn', 'stop'
+WALK, TURN, STOP, ARC = 'walk', 'turn', 'stop', 'arc'
 
 
 class AdapterError(ValueError):
@@ -49,7 +58,7 @@ def _levels(name, values):
 
 class CmdAdapter:
     def __init__(self, walk_levels_m_s, turn_levels_rad_s, min_walk_m_s=None,
-                 min_turn_rad_s=None, max_walk_curvature=4.0, timeout_s=1.0):
+                 min_turn_rad_s=None, max_walk_curvature=4.0, timeout_s=1.0, arcs=None):
         self.walk = _levels('walk_levels_m_s', walk_levels_m_s)
         self.turn = _levels('turn_levels_rad_s', turn_levels_rad_s)
         # default thresholds: a quarter of the slowest level
@@ -61,9 +70,19 @@ class CmdAdapter:
                 raise AdapterError(f'{name} must be a positive number')
         self.max_curvature = float(max_walk_curvature)
         self.timeout_s = float(timeout_s)
+        # opt-in: the locomotion node's forward arcs, (speed m/s, signed yaw rate rad/s)
+        self.arcs = None
+        if arcs is not None:
+            arcs = [tuple(a) for a in arcs]
+            if not arcs or not all(len(a) == 2 and _finite(a[0]) and _finite(a[1]) and
+                                   a[0] > 0 and a[1] != 0 for a in arcs):
+                raise AdapterError('arcs must be (speed > 0, yaw rate != 0) pairs')
+            self.arcs = tuple((float(v), float(w)) for v, w in arcs)
         self.last = None                    # (receipt time, v, w)
         self.counts = {WALK: 0, TURN: 0, STOP: 0, 'stale': 0, 'nonfinite': 0,
                        'angular_dropped': 0, 'raised_to_slowest': 0}
+        if self.arcs is not None:
+            self.counts[ARC] = 0
 
     def on_nav(self, now, v, w):
         """A Nav2 command (linear.x, angular.z) received at `now` (s, monotonic)."""
@@ -80,9 +99,21 @@ class CmdAdapter:
             rate = min(max(aw, self.turn[0]), self.turn[-1])
             return TURN, 0.0, math.copysign(rate, w)
         if av >= self.min_walk:
+            arc = self._arc(v, w)
+            if arc is not None:
+                return ARC, math.copysign(arc[0], v), math.copysign(arc[1], w)
             speed = min(max(av, self.walk[0]), self.walk[-1])
             return WALK, math.copysign(speed, v), 0.0
         return STOP, 0.0, 0.0
+
+    def _arc(self, v, w):
+        """The arc closest in curvature to the command, or None when walking straight is closer
+        (or without arcs). Backwards follows the same arc in reverse: both signs flip."""
+        if self.arcs is None:
+            return None
+        k = w / v
+        best = min(self.arcs, key=lambda a: abs(a[1] / a[0] - k))
+        return best if abs(best[1] / best[0] - k) < abs(k) else None
 
     def output(self, now):
         """The (linear_x, angular_z) to publish now, and its kind; counts every output."""
@@ -101,10 +132,13 @@ class CmdAdapter:
         return kind, lx, az
 
     def describe(self):
-        return {'schema': SCHEMA, 'walk_levels_m_s': list(self.walk),
-                'turn_levels_rad_s': list(self.turn), 'min_walk_m_s': self.min_walk,
-                'min_turn_rad_s': self.min_turn, 'max_walk_curvature': self.max_curvature,
-                'timeout_s': self.timeout_s}
+        out = {'schema': SCHEMA, 'walk_levels_m_s': list(self.walk),
+               'turn_levels_rad_s': list(self.turn), 'min_walk_m_s': self.min_walk,
+               'min_turn_rad_s': self.min_turn, 'max_walk_curvature': self.max_curvature,
+               'timeout_s': self.timeout_s}
+        if self.arcs is not None:
+            out['arcs'] = [list(a) for a in self.arcs]
+        return out
 
 
-__all__ = ['CmdAdapter', 'AdapterError', 'WALK', 'TURN', 'STOP', 'SCHEMA']
+__all__ = ['CmdAdapter', 'AdapterError', 'WALK', 'TURN', 'STOP', 'ARC', 'SCHEMA']

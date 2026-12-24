@@ -123,6 +123,20 @@ The script completed (59 goals and 1 scripted cancel), but the frozen scorer rat
 - **The human step** ([operator package](docs/S4E_OPERATOR_PACKAGE.md)) needs the owner's own PC: a cloud session cannot carry real keystrokes.
 - **Not shown.** Human keyboard operation (no person has operated SpiderX through these tools), full S4 completion, unrestricted walking, hardware or navigation. Home-PC validation is pending.
 
+**Steering while walking (simulation only, cloud, 2026-12-24).** SpiderX now walks along curves of
+0.6 m and 0.3 m radius, to both sides, without stopping to turn. It is opt-in (`steering:=true`), and
+the live runs ran from local, never-pushed enabling branches with the disabled state restored and
+verified after each ([results](docs/M7_M9_SIMULATION_RESULTS.md), [evidence](docs/evidence/m7/README.md)).
+- **Run C.** A script walked an S of nine cycles. The robot stayed within 1.3 mm and 0.0098 rad of the
+  plan, without feedback.
+- **Run D.** Nav2 drove the robot to three goals and steered while walking. It reported all three
+  SUCCEEDED; by ground truth the robot was 7.9, 8.9 and 6.4 cm from them, against an 8 cm tolerance.
+- **Not shown.** Hardware, human operation and dynamic obstacles.
+
+| Run D: Nav2 drives SpiderX to three goals and steers while walking (simulation-only timelapse, 68× wall clock) |
+|---|
+| ![SpiderX steering to three Nav2 goals in Gazebo Fortress, simulation-only timelapse](media/m55_steering/spiderx_nav2_steering_timelapse.gif) |
+
 **M7–M9: turning, odometry, SLAM, AMCL and Nav2 (simulation only, cloud, 2026-12-16).** The live
 runs (A, B and an aborted first attempt at B) ran from local enabling branches that were never
 pushed. The clone was restored to the disabled state and verified after each ([results](docs/M7_M9_SIMULATION_RESULTS.md),
@@ -138,8 +152,8 @@ pushed. The clone was restored to the disabled state and verified after each ([r
   - **By ground truth** the robot was 7.6 cm and 9.1 cm from them, against an 8 cm tolerance, so
     goal 2 counts as reached only by Nav2's estimate.
   - **AMCL** stayed within 31 mm.
-- **Not shown.** Hardware, human operation, steering while walking (the gait turns only in place)
-  and speeds above 2.3 mm/s.
+- **Not shown.** Hardware, human operation and speeds above 2.3 mm/s. Steering while walking came
+  later (above).
 
 | M9 run B: Nav2 drives SpiderX to two goals (simulation-only timelapse, 30× wall clock) |
 |---|
@@ -171,7 +185,8 @@ standing and walking will be captured on a GPU machine, and on hardware once it 
 | Walking demonstrated in simulation | 🟡 Bounded crawl only: S3 bounded level-0 free-base crawl accepted retrospectively under criteria revision S3-r1 (six scripted cycles, ≈ 0.1201 m; frozen verdict INCONCLUSIVE preserved). S4a level-0 reverse-and-return validation passed in simulation using automated input through the keyboard-teleop path (−19.992 mm, +20.024 mm). S4b level-0 release, boundary reversal, home and lease-loss validation passed in simulation using automated keyboard-path input (12 goals, zero cancels). S4c internal level 1 (40 mm stride) passed one free-base forward/reverse simulation test (+40.052 mm, −39.967 mm; 18 goals, zero cancels; incremental enabled and restore builds). S4c internal level 2 (60 mm stride) passed one free-base forward/reverse simulation test (+60.015 mm, −59.959 mm; 18 goals, zero cancels; authorized incremental enabled and restore builds). S4d-M at internal level 2 passed one free-base simulation acceptance attempt: approximately 0.3 m forward and back (+0.30006 m and −0.29985 m measured), 111 goals, zero cancels, M1–M16 PASS (2026-11-11). S4d-E, the level-2 estop, passed one simulation attempt on 2026-11-11: one goal was canceled before measurable motion and the body held (E1–E12 PASS). M7–M9 runs A and B (2026-12-16): 13 walking and 10 in-place turning cycles under a script and under Nav2. Full S4 (S4e) and human keyboard operation are not validated |
 | Odometry (leg odometry + EKF) | ✅ Verified **in simulation only** (M7, cloud, 2026-12-16): the EKF ended 2.4 mm and 0.0007 rad from ground truth after 0.436 m and 1.83 rad of turning |
 | SLAM / AMCL / Nav2 | ✅ **Simulation only** (M8/M9, cloud, 2026-12-16): SLAM map of the test world; AMCL on it; Nav2 reported two goals SUCCEEDED (ground truth 7.6 cm and 9.1 cm from them, tolerance 8 cm). The hardware configs are placeholders (M10) |
-| Autonomous navigation | 🟡 **Simulation only**: two short Nav2 goals (M9). Not on hardware; the gait cannot steer while it walks |
+| Steering while walking | ✅ **Simulation only**, opt-in (`steering:=true`), cloud, 2026-12-24: four curves (0.3 m and 0.6 m radius, both sides); an S-shaped walk within 1.3 mm of the plan |
+| Autonomous navigation | 🟡 **Simulation only**: short Nav2 goals, two without steering (run B) and three with it (run D). Not on hardware; no dynamic obstacles |
 | Real hardware | 🟡 Lidar launch configured; servo bridge tested with **virtual servos only**. No servo driver, knee rod, IMU or onboard computer yet |
 
 Full breakdown with evidence: **[STATUS.md](STATUS.md)**
@@ -447,7 +462,7 @@ template: [docs/SPIDERX_SERVO_BRIDGE.md](docs/SPIDERX_SERVO_BRIDGE.md),
 ## ⚠️ Known Limitations
 
 - **No balance.** `fortress.launch.py` is passive, so the legs fold under gravity. `fortress_control.launch.py` (M1) holds the joint angles with stiff placeholder limits, and M2 only verifies that this simulated hold of the CAD neutral pose stays within thresholds. There is no balance or standing controller, and nothing here is validated on hardware.
-- **Locomotion is simulation-only and gated.** The M5.5 node acts on `/cmd_vel` only when its dispatch gate is enabled, which no pushed build does. SLAM, AMCL and Nav2 have run only in simulation, from local enabling branches (M7–M9), and the default launches never start them. The gait cannot steer while it walks.
+- **Locomotion is simulation-only and gated.** The M5.5 node acts on `/cmd_vel` only when its dispatch gate is enabled, which no pushed build does. SLAM, AMCL and Nav2 have run only in simulation, from local enabling branches (M7–M9), and the default launches never start them. Steering while walking is opt-in and has also run only in simulation.
 - **Frame convention.** `base_link` faces **+y** (CAD convention, not REP-103). `navigation:=true` adds the REP-103 frame `base_footprint` (M7), which the simulation Nav2 stack uses.
 - **Mass properties.** CAD masses use the default steel density; the servo effort/velocity limits in the URDF are placeholders.
 - **Speed.** The real-time factor was about 21–25 % on the first local test PC. Check the GPU driver.

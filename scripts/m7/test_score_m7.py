@@ -92,6 +92,27 @@ def test_a_scale_error_shows_as_drift_and_per_cycle(tmp_path):
     assert math.hypot(turn['gt']['forward_m'], turn['gt']['left_m']) < 1e-9  # in place
 
 
+def test_arc_cycles_are_scored_against_the_plan(tmp_path):
+    """A run with steering: the turning segment relabelled as an arc cycle, with planned poses."""
+    run = _synthetic_run(tmp_path)
+    walked = (0.0, 0.3, 0.0)
+    fp0 = sc.compose(walked, sc.FP_IN_BODY)
+    turned = sc.compose((fp0[0], fp0[1], fp0[2] + 0.6), sc.inverse(sc.FP_IN_BODY))
+    rows = [{'sim_s': 1.0, 'cycles': 0, 'turn_cycles': 0, 'arc_cycles': 0,
+             'planned_pose': [0.0, 0.0, 0.0]},
+            {'sim_s': 31.0, 'cycles': 1, 'turn_cycles': 0, 'arc_cycles': 0,
+             'planned_pose': list(walked)},
+            {'sim_s': 37.0, 'cycles': 1, 'turn_cycles': 0, 'arc_cycles': -1,
+             'planned_pose': list(turned)}]
+    _write(run, 'status.jsonl', rows)
+    walk, arc = sc.score(run)['cycles']
+    assert (walk['family'], walk['direction']) == ('walk', 1)
+    assert (arc['family'], arc['direction']) == ('arc', -1)
+    for c in (walk, arc):
+        for k in ('forward_m', 'left_m', 'yaw_rad'):
+            assert c['planned'][k] == pytest.approx(c['gt'][k], abs=1e-9)
+
+
 def test_world_surface_distance():
     assert sc.dist_to_world(0.0, 3.0) == pytest.approx(0.0)          # the north wall's face
     assert sc.dist_to_world(0.0, 2.9) == pytest.approx(0.1)
@@ -133,3 +154,23 @@ def test_the_gzipped_evidence_scores_the_same(tmp_path):
         os.remove(path)
     packed = sc.score(run)
     assert packed['drift'] == plain['drift'] and packed['cycles'] == plain['cycles']
+
+
+def test_path_tracks_follow_the_cycles(tmp_path):
+    """plot_path.tracks: one walked and one planned pose per cycle boundary, plus the start."""
+    import plot_path as pp
+    run = str(tmp_path)
+    _write(run, 'gt.jsonl', [{'t': 0.1 * k, 'x': 0.0, 'y': 1e-3 * k, 'yaw': 0.0}
+                             for k in range(121)])
+    _write(run, 'status.jsonl', [
+        {'sim_s': 0.1 * k, 'boundary': 0, 'cycles': k // 60, 'turn_cycles': 0, 'arc_cycles': 0,
+         'family': 'walk', 'direction': 1, 'planned_pose': [0.0, 0.06 * (k // 60), 0.0]}
+        for k in range(10, 121, 2)])
+    _write(run, 'events.jsonl', [{'event': 'start', 'goals': [[0.05, 0.2, 0.0]], 'gt': None},
+                                 {'event': 'arm_response', 'gt': {'t': 1.0}},
+                                 {'event': 'disarmed', 'gt': {'t': 12.0}}])
+    w0, sway, walked, planned, goals = pp.tracks(run)
+    assert _close(walked[0], w0) and goals == [[0.05, 0.2, 0.0]] and sway
+    assert len(walked) == len(planned) == 3
+    assert _close([q[1] - w0[1] for q in planned], (0.0, 0.06, 0.12))
+    assert _close([q[1] - w0[1] for q in walked], (0.0, 0.05, 0.11), tol=0.0021)
