@@ -1,0 +1,28 @@
+start 2026-12-24T19:48:08Z branch HEAD head 22b70c2bf8ca0a217bac2be70934b72f9a943e28 worktree 0
+bases: build /root/spiderx_steer_fresh_20261224T194808Z/build install /root/spiderx_steer_fresh_20261224T194808Z/install log /root/spiderx_steer_fresh_20261224T194808Z/log (created now; previously nonexistent)
+build exit=0
+one at a time: test_m55_rclpy_shutdown test_m55_ros test_m61_discovery test_m61_gait_replay test_m61_restore_script test_m61a_observer test_m6d_adapter_isolated test_m6d_contract test_m6d_isolated_success test_m7_cmd_adapter test_m7_leg_odometry 
+limit 240 s instead of 60 s: 39 tests
+test exit=0
+result exit=1
+Summary: 2199 tests, 0 errors, 2 failures, 0 skipped
+xunit testcases 2140 + CTest entries 59 = 2199; colcon test-result: ('2199', '0', '2', '0')
+COLLECTION VERDICT: FAIL
+== direct tests (not collected by colcon) at 22b70c2bf8ca0a217bac2be70934b72f9a943e28, fresh installation /root/spiderx_steer_fresh_20261224T194808Z/install sourced; S2_BAG=<unset>
+-- src/spiderx_scripts/test (pytest)
+2 passed in 0.20s
+-- scripts/s2 (unittest)
+Ran 48 tests in 2.324s
+
+OK (skipped=3)
+-- scripts/s3 (unittest)
+Ran 86 tests in 22.061s
+
+OK
+-- scripts/s4 (unittest)
+Ran 378 tests in 231.510s
+
+OK
+-- scripts/m7 (pytest)
+15 passed in 1.07s
+end 2026-12-24T19:58:53Z
