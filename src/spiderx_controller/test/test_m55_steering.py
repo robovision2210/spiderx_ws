@@ -20,6 +20,7 @@ from spiderx_controller import m55_contract as c55
 from spiderx_controller import m55_crawl as cr
 from spiderx_controller import m55_fake as fk
 from spiderx_controller import m55_locomotion as loc
+from spiderx_controller import m7_cmd_adapter as ca
 
 
 @pytest.fixture(scope='module')
@@ -154,6 +155,21 @@ def test_pure_commands_and_other_axes_are_unchanged_by_arcs():
 def test_bad_arcs_are_refused(arcs):
     with pytest.raises(ValueError):
         mapper(arcs)
+
+
+@pytest.mark.parametrize('sign', [1, -1])
+def test_the_nav2_adapters_arc_is_the_arc_the_node_walks(alib, lib, tlib, sign):
+    """End to end: a Nav2 command near an arc's curvature selects exactly that arc."""
+    a = ca.CmdAdapter(lib.speeds_m_s, tlib.speeds_m_s, arcs=alib.arcs)
+    m = cmd.CommandMapper(lib.speeds_m_s, 0.0002, 1e-6, yaw_rates_rad_s=tlib.speeds_m_s,
+                          yaw_deadband_rad_s=0.0005, arcs=alib.arcs)
+    for level, (v, w) in enumerate(alib.arcs):
+        for speed in (0.0011, v, 0.01):
+            kind, lx, az = a.decide(sign * speed, sign * speed * (w / v) * 1.05)
+            assert kind == ca.ARC
+            intent, code = m.map((lx, 0.0, 0.0), (0.0, 0.0, az))
+            assert code is None
+            assert (intent.family, intent.level, intent.direction) == (cmd.ARC, level, sign)
 
 
 def test_arcs_need_turning():

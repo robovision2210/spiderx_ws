@@ -514,7 +514,7 @@ class Driver:
         counter = self._counter(fam)
         if self.seg_c0 is None:
             self.seg_c0 = counter
-            self.event('segment_start', index=self.seg_i, family=fam, kind=kind, direction=sign,
+            self.event('segment_start', index=self.seg_i, family=fam, segment=kind, direction=sign,
                        cycles=n, counter=counter)
         self.cmd_pub.publish(self._command(kind, sign))
         target = self.seg_c0 + sign * n
@@ -526,7 +526,7 @@ class Driver:
                 # in flight ends
                 self.seg_c0 = target
                 nk, ns, nn = self.plan[self.seg_i]
-                self.event('segment_start', index=self.seg_i, family=fam, kind=nk, direction=ns,
+                self.event('segment_start', index=self.seg_i, family=fam, segment=nk, direction=ns,
                            cycles=nn, counter=target)
             if self.seg_i == len(self.plan):
                 self.cmd_pub.publish(self.Twist())
