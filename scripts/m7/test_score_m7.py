@@ -154,3 +154,23 @@ def test_the_gzipped_evidence_scores_the_same(tmp_path):
         os.remove(path)
     packed = sc.score(run)
     assert packed['drift'] == plain['drift'] and packed['cycles'] == plain['cycles']
+
+
+def test_path_tracks_follow_the_cycles(tmp_path):
+    """plot_path.tracks: one walked and one planned pose per cycle boundary, plus the start."""
+    import plot_path as pp
+    run = str(tmp_path)
+    _write(run, 'gt.jsonl', [{'t': 0.1 * k, 'x': 0.0, 'y': 1e-3 * k, 'yaw': 0.0}
+                             for k in range(121)])
+    _write(run, 'status.jsonl', [
+        {'sim_s': 0.1 * k, 'boundary': 0, 'cycles': k // 60, 'turn_cycles': 0, 'arc_cycles': 0,
+         'family': 'walk', 'direction': 1, 'planned_pose': [0.0, 0.06 * (k // 60), 0.0]}
+        for k in range(10, 121, 2)])
+    _write(run, 'events.jsonl', [{'event': 'start', 'goals': [[0.05, 0.2, 0.0]], 'gt': None},
+                                 {'event': 'arm_response', 'gt': {'t': 1.0}},
+                                 {'event': 'disarmed', 'gt': {'t': 12.0}}])
+    w0, sway, walked, planned, goals = pp.tracks(run)
+    assert _close(walked[0], w0) and goals == [[0.05, 0.2, 0.0]] and sway
+    assert len(walked) == len(planned) == 3
+    assert _close([q[1] - w0[1] for q in planned], (0.0, 0.06, 0.12))
+    assert _close([q[1] - w0[1] for q in walked], (0.0, 0.05, 0.11), tol=0.0021)
