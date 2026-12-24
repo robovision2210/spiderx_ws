@@ -372,20 +372,20 @@ def test_walking_launch_is_free_base_with_the_locomotion_node():
     ld = mod.generate_launch_description()
     from launch.conditions import IfCondition, UnlessCondition
     args = {e.name: e.default_value for e in ld.entities if isinstance(e, DeclareLaunchArgument)}
-    assert set(args) == {'rviz', 'headless', 'evidence_dir', 'turning'}
+    assert set(args) == {'rviz', 'headless', 'evidence_dir', 'turning', 'steering'}
     assert ''.join(getattr(x, 'text', str(x)) for x in args['turning']) == 'false'
+    assert ''.join(getattr(x, 'text', str(x)) for x in args['steering']) == 'false'
     includes = [e for e in ld.entities if isinstance(e, IncludeLaunchDescription)]
     locs = [''.join(getattr(x, 'text', str(x)) for x in
                     e.launch_description_source._LaunchDescriptionSource__location)
             for e in includes]
     assert len(locs) == 1 and locs[0].endswith('fortress_posture_hold.launch.py')
-    # one locomotion node either way: the default one exactly as before (no --turning), the
-    # opt-in one with --turning; their conditions are complementary on the `turning` argument
+    # exactly one locomotion node whatever the arguments: the default one exactly as before (no
+    # --turning), or an opt-in one with --turning, or with --turning --steering
+    from launch import LaunchContext
     nodes = [e for e in ld.entities if isinstance(e, Node)]
-    assert len(nodes) == 2
-    default = [nd for nd in nodes if type(nd.condition) is UnlessCondition]
-    turning = [nd for nd in nodes if type(nd.condition) is IfCondition]   # exact (a subclass)
-    assert len(default) == 1 and len(turning) == 1
+    assert len(nodes) == 3
+    assert [type(nd.condition) for nd in nodes] == [UnlessCondition, IfCondition, IfCondition]
 
     def sub_text(a):
         if isinstance(a, str):
@@ -396,10 +396,20 @@ def test_walking_launch_is_free_base_with_the_locomotion_node():
 
     def argv(nd):
         return [sub_text(a) for a in nd._Node__arguments]
-    assert '--turning' not in argv(default[0])
-    assert argv(turning[0]) == argv(default[0]) + ['--turning']
+
+    def started(turning, steering):
+        ctx = LaunchContext()
+        ctx.launch_configurations.update(turning=turning, steering=steering)
+        nd, = [nd for nd in nodes if nd.condition.evaluate(ctx)]
+        return argv(nd)[2:]
+    assert argv(nodes[0])[0] == '--evidence-dir' and len({argv(nd)[1] for nd in nodes}) == 1
+    assert started('false', 'false') == []
+    assert started('true', 'false') == started('1', '0') == ['--turning']
+    assert started('false', 'true') == started('true', 'True') == ['--turning', '--steering']
+    with pytest.raises(Exception):                       # a typo never picks a mode silently
+        started('yes', 'false')
     text = open(path).read()
-    assert text.count("executable='m55_locomotion_node'") == 2 and 'fixed_base' not in text
+    assert text.count("executable='m55_locomotion_node'") == 3 and 'fixed_base' not in text
     for w in ('enable', 'dispatch:=', 'gate', 'live'):
         assert w not in ''.join(args), w
 

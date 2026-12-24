@@ -1,0 +1,17 @@
+# M5.5 walking along a curve - OPT-IN: m55_locomotion_node --turning --steering
+# (launch: turning:=true steering:=true). SIMULATION DEVELOPMENT ONLY. Without --steering nothing
+# reads this file and a /cmd_vel with both linear.x and angular.z stays rejected
+# (command_combined_unsupported).
+#
+# Read by spiderx_controller/m55_locomotion.py (strict loader). Every yaw level is built as a LEFT
+# and a RIGHT curve. Every other gait value - lift, phase minimums, the static-margin design inset
+# and threshold, the joint-speed bound, waypoint and validation spacing, the spline tolerance - is
+# m55_locomotion.yaml's gait section, unchanged: each arc template passes the same m55_crawl
+# validation as the crawl (IK, joint speed, static margin, controller spline).
+#
+# PROVISIONAL: chosen offline (Cloud, 2026-12-24) so that every arc validates.
+
+schema: spiderx.m55.steering/1
+status: provisional
+stride_m: 0.06                 # arc length per cycle of the centroid of the neutral foot tips
+yaw_levels_rad: [0.1, 0.2]     # body yaw per cycle, each way: radius 0.6 m and 0.3 m

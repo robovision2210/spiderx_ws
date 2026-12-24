@@ -92,6 +92,27 @@ def test_a_scale_error_shows_as_drift_and_per_cycle(tmp_path):
     assert math.hypot(turn['gt']['forward_m'], turn['gt']['left_m']) < 1e-9  # in place
 
 
+def test_arc_cycles_are_scored_against_the_plan(tmp_path):
+    """A run with steering: the turning segment relabelled as an arc cycle, with planned poses."""
+    run = _synthetic_run(tmp_path)
+    walked = (0.0, 0.3, 0.0)
+    fp0 = sc.compose(walked, sc.FP_IN_BODY)
+    turned = sc.compose((fp0[0], fp0[1], fp0[2] + 0.6), sc.inverse(sc.FP_IN_BODY))
+    rows = [{'sim_s': 1.0, 'cycles': 0, 'turn_cycles': 0, 'arc_cycles': 0,
+             'planned_pose': [0.0, 0.0, 0.0]},
+            {'sim_s': 31.0, 'cycles': 1, 'turn_cycles': 0, 'arc_cycles': 0,
+             'planned_pose': list(walked)},
+            {'sim_s': 37.0, 'cycles': 1, 'turn_cycles': 0, 'arc_cycles': -1,
+             'planned_pose': list(turned)}]
+    _write(run, 'status.jsonl', rows)
+    walk, arc = sc.score(run)['cycles']
+    assert (walk['family'], walk['direction']) == ('walk', 1)
+    assert (arc['family'], arc['direction']) == ('arc', -1)
+    for c in (walk, arc):
+        for k in ('forward_m', 'left_m', 'yaw_rad'):
+            assert c['planned'][k] == pytest.approx(c['gt'][k], abs=1e-9)
+
+
 def test_world_surface_distance():
     assert sc.dist_to_world(0.0, 3.0) == pytest.approx(0.0)          # the north wall's face
     assert sc.dist_to_world(0.0, 2.9) == pytest.approx(0.1)

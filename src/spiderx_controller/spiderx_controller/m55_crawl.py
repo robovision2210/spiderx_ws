@@ -50,6 +50,14 @@ the body by k/4 of the cycle's yaw (plus the same sway rule), each swing moves i
 arc about the centroid to its neutral tip in the turned frame, and S5 ends in the neutral stance
 turned by the full yaw. Counter-clockwise (seen from above) is direction +1; clockwise is the
 same template in reverse time. Crawl templates and their arithmetic are unchanged.
+
+Walking along a curve (opt-in: ArcParams, build_arc_template; schema ARC_SCHEMA)
+-------------------------------------------------------------------------------
+The turning cycle with its centre moved sideways: the centroid of the neutral foot tips walks
+stride_m along a circular arc while the body turns by yaw_rad, so the centre lies stride_m /
+|yaw_rad| to the left (yaw_rad > 0, a left curve) or to the right (yaw_rad < 0) of the centroid.
+Left and right curves are two templates, each designed for walking FORWARD in the crawl's own
+phase order; reverse time walks backwards along the same arc. Same checks as above.
 """
 
 from dataclasses import dataclass, field
@@ -287,6 +295,55 @@ class TurnCycle:
         return _in_body(body, feet)
 
 
+# ---------------------------------------------------------------- walking along a curve (opt-in)
+ARC_SCHEMA = 'spiderx.m55.arc_template/1'
+
+
+@dataclass(frozen=True)
+class ArcParams:
+    """One cycle of walking FORWARD along a circular arc: the CrawlParams fields and bounds plus
+    yaw_rad, the SIGNED body yaw per cycle (> 0: left curve, < 0: right curve). stride_m is the
+    arc length walked by the centroid of the neutral foot tips."""
+    stride_m: float
+    yaw_rad: float
+    lift_m: float
+    min_shift_s: float
+    min_swing_s: float
+    design_margin_m: float
+    min_margin_m: float
+    max_joint_speed_rad_s: float
+    speed_use: float
+    point_dt_s: float
+    check_dt_s: float
+    spline_tolerance_rad: float
+
+    @property
+    def curvature_1_m(self):
+        """Signed curvature of the arc (1/m, > 0: left)."""
+        return self.yaw_rad / self.stride_m
+
+    def check(self):
+        CrawlParams(self.stride_m, self.lift_m, self.min_shift_s, self.min_swing_s,
+                    self.design_margin_m, self.min_margin_m, self.max_joint_speed_rad_s,
+                    self.speed_use, self.point_dt_s, self.check_dt_s,
+                    self.spline_tolerance_rad).check()
+        y = self.yaw_rad
+        if not isinstance(y, (int, float)) or isinstance(y, bool) or not math.isfinite(y) or \
+                not 0 < abs(y) <= MAX_TURN_YAW_RAD:
+            raise CrawlError(f'an arc needs 0 < |yaw_rad| <= {MAX_TURN_YAW_RAD} rad per cycle')
+
+
+@dataclass
+class ArcCycle(TurnCycle):
+    """One designed FORWARD cycle along an arc: the TurnCycle motion (every pose and foot turned
+    about `center` by the signed yaw_rad) with the centre beside the robot instead of under it.
+    It starts and ends in the crawl's neutral stance, at rest, like the other cycles."""
+
+    @property
+    def speed_m_s(self):
+        return self.params.stride_m / self.cycle_s
+
+
 def _inset_triangle(tri, m):
     """The triangle `tri` (3 x (x, y), any orientation) shrunk inward by m (None if empty)."""
     pts = list(tri)
@@ -415,10 +472,23 @@ class CrawlDesigner:
         mean COM inside its support triangle inset by design_margin_m), with the body yawing
         k * yaw_rad / 4 by shift k about the centroid of the neutral tips."""
         p.check()
+        return self._design_about(TurnCycle, p, self.tip_centroid())
+
+    def design_arc(self, p):
+        """The forward ArcCycle for ArcParams p: the turn's design rule about a centre that lies
+        stride_m / yaw_rad to the left (base_link -x) of the centroid of the neutral tips."""
+        p.check()
+        cx, cy = self.tip_centroid()
+        return self._design_about(ArcCycle, p, (cx - p.stride_m / p.yaw_rad, cy))
+
+    def tip_centroid(self):
         n = len(self.tips)
-        center = (sum(t[0] for t in self.tips.values()) / n,
-                  sum(t[1] for t in self.tips.values()) / n)
-        cyc = TurnCycle(p, self.tips, center)
+        return (sum(t[0] for t in self.tips.values()) / n,
+                sum(t[1] for t in self.tips.values()) / n)
+
+    def _design_about(self, cycle_class, p, center):
+        """The cycle that turns the body and every foot about `center` by p.yaw_rad."""
+        cyc = cycle_class(p, self.tips, center)
         feet = {leg: tuple(t) for leg, t in self.tips.items()}
         body, t = (0.0, 0.0, 0.0), 0.0
         for k, leg in enumerate(ORDER_FORWARD, start=1):
@@ -542,6 +612,12 @@ def build_turn_template(designer, p, fd_eps=1e-4):
     return _build(designer, designer.design_turn(p), p, fd_eps)
 
 
+def build_arc_template(designer, p, fd_eps=1e-4):
+    """Design, sample and validate the forward template along an arc (ArcParams; backwards along
+    the same arc is its reverse in time). Raises CrawlError on any failed check."""
+    return _build(designer, designer.design_arc(p), p, fd_eps)
+
+
 def _com_xy(body, c):
     """Horizontal world COM for a body pose (x, y) (a crawl: no rotation, the original
     arithmetic) or (x, y, yaw) (a turn); c is the COM in base_link."""
@@ -552,7 +628,8 @@ def _com_xy(body, c):
 
 
 def _build(designer, cyc, p, fd_eps):
-    """Sample and validate a designed cycle (CrawlCycle or TurnCycle) as a FORWARD template."""
+    """Sample and validate a designed cycle (CrawlCycle, TurnCycle or ArcCycle) as a FORWARD
+    template."""
     names = designer.joint_order
     T = cyc.cycle_s
     ref = {n: 0.0 for n in names}
@@ -622,7 +699,12 @@ def _build(designer, cyc, p, fd_eps):
         m = -math.inf if m is None else m
         if m < spline_margin[0]:
             spline_margin = (m, t)
-    if isinstance(cyc, TurnCycle):
+    if isinstance(cyc, ArcCycle):
+        head = {'schema': ARC_SCHEMA, 'direction': 1, 'stride_m': p.stride_m,
+                'yaw_rad': p.yaw_rad, 'curvature_1_m': p.curvature_1_m, 'cycle_s': T,
+                'speed_m_s': cyc.speed_m_s, 'yaw_rate_rad_s': cyc.yaw_rate_rad_s,
+                'center_m': list(cyc.center)}
+    elif isinstance(cyc, TurnCycle):
         head = {'schema': TURN_SCHEMA, 'direction': 1, 'yaw_rad': p.yaw_rad, 'cycle_s': T,
                 'yaw_rate_rad_s': p.yaw_rad / T, 'center_m': list(cyc.center)}
     else:
@@ -664,7 +746,13 @@ def _build(designer, cyc, p, fd_eps):
                         f'({worst_speed[1]})')
     if spline_err[0] > p.spline_tolerance_rad:
         failures.append(f'spline: {spline_err[0]:.5f} rad > {p.spline_tolerance_rad} rad')
-    if isinstance(cyc, TurnCycle):
+    if isinstance(cyc, ArcCycle):
+        report['labels']['arc'] = ('forward along a circular arc (backwards = this template '
+                                   'reversed in time); stride_m is the arc length of the '
+                                   'centroid of the neutral foot tips; body yaw interpolated '
+                                   'with the shift profile; feet move along arcs; no slip '
+                                   'assumed')
+    elif isinstance(cyc, TurnCycle):
         report['labels']['turn'] = ('in place, counter-clockwise about the centroid of the '
                                     'neutral foot tips (clockwise = this template reversed '
                                     'in time); body yaw interpolated with the shift profile; '
@@ -688,4 +776,5 @@ def load_designer(urdf_root=None):
 
 __all__ = ['CrawlParams', 'CrawlCycle', 'CrawlDesigner', 'CrawlTemplate', 'CrawlError',
            'build_template', 'load_designer', 'ORDER_FORWARD', 'SCHEMA', 'TurnParams',
-           'TurnCycle', 'build_turn_template', 'TURN_SCHEMA', 'MAX_TURN_YAW_RAD']
+           'TurnCycle', 'build_turn_template', 'TURN_SCHEMA', 'MAX_TURN_YAW_RAD', 'ArcParams',
+           'ArcCycle', 'build_arc_template', 'ARC_SCHEMA']

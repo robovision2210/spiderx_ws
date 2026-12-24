@@ -40,6 +40,7 @@ def generate_launch_description():
             'rviz': LaunchConfiguration('rviz'),
             'headless': LaunchConfiguration('headless'),
             'evidence_dir': LaunchConfiguration('evidence_dir'),
+            'steering': LaunchConfiguration('steering'),
             'turning': 'true',
         }.items(),
     )
@@ -73,6 +74,8 @@ def generate_launch_description():
                               description='true: Gazebo server only (EGL rendering).'),
         DeclareLaunchArgument('evidence_dir', default_value='',
                               description='the locomotion node writes its evidence here'),
+        DeclareLaunchArgument('steering', default_value='false',
+                              description='true: opt-in walking along curves (--steering)'),
         # the description's M7 frames and IMU (spiderx_description launch/fortress.launch.py)
         SetLaunchConfiguration('navigation', 'true'),
         walking,

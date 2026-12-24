@@ -149,17 +149,27 @@ def cycle_boundaries(status_rows):
     """(sim_s, family, delta) for each completed cycle, from the locomotion status records."""
     out, prev = [], None
     for r in status_rows:
-        cur = (r.get('cycles'), r.get('turn_cycles'))
+        cur = (r.get('cycles'), r.get('turn_cycles'), r.get('arc_cycles'))
         if prev is not None and r.get('sim_s') is not None and cur != prev:
-            if cur[0] is not None and prev[0] is not None and cur[0] != prev[0]:
-                out.append((r['sim_s'], 'walk', cur[0] - prev[0]))
-            if cur[1] is not None and prev[1] is not None and cur[1] != prev[1]:
-                out.append((r['sim_s'], 'turn', cur[1] - prev[1]))
+            for fam, a, b in zip(('walk', 'turn', 'arc'), prev, cur):
+                if a is not None and b is not None and a != b:
+                    out.append((r['sim_s'], fam, b - a))
         prev = cur
     return out
 
 
-def per_cycle(gt, est_tracks, t_a, bounds, tol=0.25):
+def planned_motion(status_rows, t0, t1):
+    """The planned base_footprint motion between two cycle boundaries (steering runs only: the
+    status then carries planned_pose, base_link in its frame at the arm)."""
+    def pose(t):
+        rows = [r for r in status_rows if r.get('planned_pose') is not None and
+                r.get('sim_s') is not None and r['sim_s'] <= t]
+        return compose(tuple(rows[-1]['planned_pose']), FP_IN_BODY) if rows else None
+    a, b = pose(t0), pose(t1)
+    return None if a is None or b is None else relative(a, b)
+
+
+def per_cycle(gt, est_tracks, t_a, bounds, tol=0.25, status_rows=()):
     rows, t_prev = [], t_a
     for t, fam, d in bounds:
         g0, g1 = gt.near(t_prev, tol), gt.near(t, tol)
@@ -167,6 +177,9 @@ def per_cycle(gt, est_tracks, t_a, bounds, tol=0.25):
         if g0 is not None and g1 is not None:
             m = relative(g0, g1)          # in base_footprint at the start: +x forward, +y left
             row['gt'] = {'forward_m': m[0], 'left_m': m[1], 'yaw_rad': m[2]}
+        p = planned_motion(status_rows, t_prev, t)
+        if p is not None:
+            row['planned'] = {'forward_m': p[0], 'left_m': p[1], 'yaw_rad': p[2]}
         for name, tr in est_tracks.items():
             e0, e1 = tr.near(t_prev, tol), tr.near(t, tol)
             if e0 is not None and e1 is not None:
@@ -411,7 +424,7 @@ def score(run, map_alignment=None, map_dir=None, png=None):
                 v['final_position_error_m'] / motion['path_length_m']
     tracks = {'leg_odometry': leg, 'ekf': ekf}
     bounds = cycle_boundaries(status)
-    out['cycles'] = per_cycle(gt, tracks, t_a, bounds)
+    out['cycles'] = per_cycle(gt, tracks, t_a, bounds, status_rows=status)
     map_dir = map_dir or run
     out['map'] = map_score(map_dir, world_map)
     out['map']['dir'] = os.path.abspath(map_dir)

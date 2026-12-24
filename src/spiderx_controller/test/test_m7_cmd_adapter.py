@@ -74,7 +74,65 @@ def test_bad_configuration_is_refused(walk, turn, kw):
         ca.CmdAdapter(walk, turn, **kw)
 
 
+# ==================================================================== steering (opt-in)
+# (speed m/s, signed yaw rate rad/s): curvatures -3.33, -1.67, +1.67, +3.33 1/m
+ARCS = ((0.00185, -0.00617), (0.00192, -0.0032), (0.00226, 0.00377), (0.00219, 0.0073))
+
+
+@pytest.mark.parametrize('v, w, expected', [
+    (0.002, 0.0, (ca.WALK, 0.002, 0.0)),
+    (0.002, 0.0014, (ca.WALK, 0.002, 0.0)),              # 0.7 /m: straight is closer
+    (0.002, 0.0020, (ca.ARC, *ARCS[2])),                 # 1.0 /m: the wide left curve
+    (0.002, -0.0045, (ca.ARC, *ARCS[1])),                # -2.25 /m: the wide right curve
+    (0.002, 0.0060, (ca.ARC, *ARCS[3])),                 # 3 /m: the tight left curve
+    (0.0005, -0.0019, (ca.ARC, *ARCS[0])),               # -3.8 /m, slow: at the arc's own speed
+    (-0.002, 0.0060, (ca.ARC, -ARCS[0][0], -ARCS[0][1])),   # backwards, CCW: the right curve
+    (-0.002, -0.0060, (ca.ARC, -ARCS[3][0], -ARCS[3][1])),  # backwards, CW: the left curve
+    (0.002, 0.01, (ca.TURN, 0.0, 0.01)),                 # above max_walk_curvature: as before
+    (0.0, -0.002, (ca.TURN, 0.0, -TURN[0])),
+    (0.0001, 0.0, (ca.STOP, 0.0, 0.0)),
+])
+def test_decide_with_arcs(v, w, expected):
+    kind, lx, az = adapter(arcs=ARCS).decide(v, w)
+    assert kind == expected[0]
+    assert (lx, az) == pytest.approx(expected[1:])
+
+
+def test_arc_outputs_are_counted_and_described():
+    a = adapter(arcs=ARCS)
+    a.on_nav(0.0, 0.002, 0.006)
+    assert a.output(0.1) == (ca.ARC, *ARCS[3])
+    assert a.counts['arc'] == 1 and a.counts['angular_dropped'] == 0
+    assert a.describe()['arcs'] == [list(x) for x in ARCS]
+    assert 'arcs' not in adapter().describe() and 'arc' not in adapter().counts
+
+
+@pytest.mark.parametrize('arcs', [(), ((0.002,),), ((0.0, 0.01),), ((0.002, 0.0),),
+                                  ((0.002, float('nan')),)])
+def test_bad_arcs_are_refused(arcs):
+    with pytest.raises(ca.AdapterError):
+        adapter(arcs=arcs)
+
+
 # ==================================================================== the ROS node
+def test_the_node_takes_the_arcs_from_the_locomotion_status():
+    import types
+    from spiderx_controller import m7_rclpy
+    log = types.SimpleNamespace(info=lambda *_: None)
+    p = {k: v for k, v in m7_rclpy.CmdAdapterNode.PARAMS.items()}
+    st = {'levels_m_s': list(WALK), 'turning': {'rates_rad_s': list(TURN)}}
+
+    def ready(status):
+        nd = m7_rclpy.CmdAdapterNode.__new__(m7_rclpy.CmdAdapterNode)
+        nd.adapter, nd.p, nd.levels_problem = None, p, None
+        nd.node = types.SimpleNamespace(get_logger=lambda: log)
+        nd._on_status(types.SimpleNamespace(data=json.dumps(status)))
+        return nd.adapter
+    assert ready(st).arcs is None
+    st['steering'] = {'arcs': [{'speed_m_s': v, 'rate_rad_s': w} for v, w in ARCS]}
+    assert ready(st).arcs == ARCS
+
+
 def test_the_node_waits_for_levels_then_publishes_pure_commands():
     import rclpy
     from geometry_msgs.msg import Twist
