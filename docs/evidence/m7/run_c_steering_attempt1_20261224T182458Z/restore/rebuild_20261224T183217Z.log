@@ -1,0 +1,18 @@
+Starting >>> spiderx_description
+Starting >>> spiderx_localization
+Starting >>> spiderx_mapping
+Starting >>> spiderx_navigation
+Finished <<< spiderx_localization [0.13s]
+Finished <<< spiderx_mapping [0.16s]
+Finished <<< spiderx_description [0.22s]
+Finished <<< spiderx_navigation [0.21s]
+Starting >>> spiderx_controller
+Finished <<< spiderx_controller [0.58s]
+Starting >>> spiderx_firmware
+Starting >>> spiderx_scripts
+Finished <<< spiderx_firmware [0.46s]
+Starting >>> spiderx_bringup
+Finished <<< spiderx_bringup [0.11s]
+Finished <<< spiderx_scripts [1.72s]
+
+Summary: 8 packages finished [3.40s]

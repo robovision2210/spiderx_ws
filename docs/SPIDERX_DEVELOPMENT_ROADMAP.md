@@ -202,7 +202,12 @@ runs A and B); no hardware. The hardware launches (`spiderx_mapping slam.launch.
   Goal 1, 0.25 m ahead: Nav2 reported SUCCEEDED, and ground truth puts the robot 7.6 cm away.
   Goal 2, after a 1.19 rad turn in place: Nav2 reported SUCCEEDED, but ground truth puts the
   robot 9.1 cm away ([timelapse](../media/m9_nav2/README.md))
-- [ ] Steering while walking: the gait turns only in place, in whole cycles
+- [x] Steering while walking, simulation only (Cloud, 2026-12-24): opt-in curves (`steering:=true`) of
+  0.6 m and 0.3 m radius, to both sides ([results](M7_M9_SIMULATION_RESULTS.md) §6, runs C and D;
+  [timelapse](../media/m55_steering/README.md)). Nav2 reported three goals SUCCEEDED; ground truth
+  puts the robot 7.9, 8.9 and 6.4 cm from them
+- [ ] End closer to the goals than Nav2's 8 cm tolerance: a smaller tolerance, a better position
+  estimate after turns in place
 
 ## M10 – Real hardware (formerly M9)
 

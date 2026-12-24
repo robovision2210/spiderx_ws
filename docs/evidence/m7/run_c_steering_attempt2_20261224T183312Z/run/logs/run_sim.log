@@ -1,0 +1,5 @@
+[run_sim 18:33:12] display :77 pid 2489; launch fortress_m7_odometry.launch.py steering:=true evidence_dir:=/root/spiderx_live_20261214T090627Z/run_steer_c2/node pid/pgid 2493
+[run_sim 18:41:58] driver exit 3
+[run_sim 18:41:58] SIGINT to the launch process group
+[run_sim 18:41:59] launch process group gone
+[run_sim 18:41:59] SIGTERM to Xvfb 2489

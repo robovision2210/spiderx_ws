@@ -1,0 +1,5 @@
+[run_sim 18:43:27] display :77 pid 4654; launch fortress_m7_odometry.launch.py steering:=true evidence_dir:=/root/spiderx_live_20261214T090627Z/run_steer_c3/node pid/pgid 4658
+[run_sim 19:06:50] driver exit 0
+[run_sim 19:06:50] SIGINT to the launch process group
+[run_sim 19:06:52] launch process group gone
+[run_sim 19:06:52] SIGTERM to Xvfb 4654
